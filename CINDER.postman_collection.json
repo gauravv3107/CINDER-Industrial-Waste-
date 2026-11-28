@@ -1,0 +1,278 @@
+{
+  "info": {
+    "_postman_id": "cinder-mern-api-collection-2026",
+    "name": "CINDER MERN + Gemini API",
+    "description": "Complete REST API collection for CINDER B2B Thermal Energy & Hardware Circular Marketplace.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5001/api" },
+    { "key": "token", "value": "" },
+    { "key": "exchangeId", "value": "" },
+    { "key": "hardwareId", "value": "GPU-0019" },
+    { "key": "jobId", "value": "JOB-041" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Demo Login (Operator)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "if (json.token) pm.collectionVariables.set('token', json.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"role\": \"operator\"\n}" },
+            "url": "{{baseUrl}}/auth/demo"
+          }
+        },
+        {
+          "name": "Register User",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 201', () => pm.response.to.have.status(201));"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Test Operator\",\n  \"email\": \"test.op@cinder.demo\",\n  \"password\": \"CinderDemo2026!\",\n  \"role\": \"operator\"\n}" },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "if (json.token) pm.collectionVariables.set('token', json.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"operator@cinder.demo\",\n  \"password\": \"CinderDemo2026!\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User (/me)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Exchanges CRUD ($geoNear)",
+      "item": [
+        {
+          "name": "List Exchanges (ASH-01, 25km)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/exchanges?siteId=ASH-01&supplyTempC=64&flowLps=28.6&maxDistanceKm=25&sortBy=fit"
+          }
+        },
+        {
+          "name": "Create Exchange (Operator)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "if (json.facility?.id) pm.collectionVariables.set('exchangeId', json.facility.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Sterling Municipal Thermal Loop\",\n  \"type\": \"District Energy Network\",\n  \"city\": \"Sterling, VA\",\n  \"heatDemandMW\": 2.1,\n  \"inletC\": 56,\n  \"offtakeRatePerMWh\": 40,\n  \"continuityPct\": 96,\n  \"pipeCorridor\": \"Route 28 East Easement\"\n}" },
+            "url": "{{baseUrl}}/exchanges"
+          }
+        },
+        {
+          "name": "Update Exchange",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Sterling Municipal Thermal Loop v2\",\n  \"type\": \"District Energy Network\",\n  \"city\": \"Sterling, VA\",\n  \"heatDemandMW\": 2.4,\n  \"inletC\": 58,\n  \"offtakeRatePerMWh\": 42,\n  \"pipeCorridor\": \"Route 28 East Easement\"\n}" },
+            "url": "{{baseUrl}}/exchanges/{{exchangeId}}"
+          }
+        },
+        {
+          "name": "Delete Exchange",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }],
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/exchanges/{{exchangeId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hardware CRUD & Bids",
+      "item": [
+        {
+          "name": "List Hardware",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/hardware?siteId=ASH-01&maxDistanceKm=100"
+          }
+        },
+        {
+          "name": "Create Hardware Listing",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "if (json.listing?.id) pm.collectionVariables.set('hardwareId', json.listing.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"NVIDIA H100 80GB SXM5 (Lot of 4)\",\n  \"category\": \"Enterprise GPUs\",\n  \"condition\": \"Tested · Grade A\",\n  \"startingBid\": 14000,\n  \"unitsAvailable\": 4,\n  \"belowNewPct\": 42,\n  \"location\": \"Ashburn, VA\",\n  \"seller\": \"Ashburn Compute\",\n  \"specs\": [\"80GB HBM3\", \"SXM5 700W\"]\n}" },
+            "url": "{{baseUrl}}/hardware"
+          }
+        },
+        {
+          "name": "Place Bid",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 201', () => pm.response.to.have.status(201));"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"bidAmount\": 19500,\n  \"quantity\": 1\n}" },
+            "url": "{{baseUrl}}/hardware/{{hardwareId}}/bids"
+          }
+        },
+        {
+          "name": "Get Bids for Hardware",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/hardware/{{hardwareId}}/bids"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Jobs (Read & Apply)",
+      "item": [
+        {
+          "name": "List Jobs",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/jobs?siteId=ASH-01"
+          }
+        },
+        {
+          "name": "Apply to Job (Technician)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 201 or 400', () => pm.expect(pm.response.code).to.be.oneOf([201, 400]));"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"coverNote\": \"EPA 608 Universal & ASHRAE BCxP certified.\"\n}" },
+            "url": "{{baseUrl}}/jobs/{{jobId}}/apply"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Impact",
+      "item": [
+        {
+          "name": "Get Impact Metrics (30d)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/impact?range=30d"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gemini AI & Fallback",
+      "item": [
+        {
+          "name": "Thermal Match Rationale",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"facility\": { \"name\": \"Potomac District Energy\", \"inletC\": 58, \"distanceKm\": 2.4, \"heatDemandMW\": 1.5 },\n  \"supplyTempC\": 64,\n  \"flowLps\": 28.6,\n  \"capacityMW\": 1.2\n}" },
+            "url": "{{baseUrl}}/ai/rationale"
+          }
+        },
+        {
+          "name": "Job Compatibility Analysis",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"fileName\": \"Alex_Morgan_Resume.pdf\",\n  \"resumeText\": \"EPA 608 Universal, Hydronic systems, Plate heat exchangers, BMS controls, Orbital welding\"\n}" },
+            "url": "{{baseUrl}}/ai/job-compat"
+          }
+        },
+        {
+          "name": "CINDER Copilot Chat",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"message\": \"Explain Potomac District Energy delta-T fit\",\n  \"history\": []\n}" },
+            "url": "{{baseUrl}}/ai/copilot"
+          }
+        }
+      ]
+    }
+  ]
+}

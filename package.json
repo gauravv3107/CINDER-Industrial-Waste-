@@ -1,30 +1,20 @@
 {
-  "name": "cinder",
+  "name": "cinder-monorepo",
   "private": true,
   "version": "1.0.0",
-  "type": "module",
+  "description": "CINDER \u2014 B2B Thermal Energy & Circular Hardware Marketplace (MERN + Gemini)",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "@fontsource/inter": "^5.1.0",
-    "@fontsource/jetbrains-mono": "^5.1.0",
-    "@fontsource/newsreader": "^5.1.0",
-    "clsx": "^2.1.1",
-    "lucide-react": "^0.460.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-router-dom": "^6.28.0",
-    "recharts": "^2.13.3",
-    "tailwind-merge": "^2.5.5"
+    "dev": "npx concurrently -n SERVER,CLIENT -c yellow,cyan \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "seed": "npm --prefix server run seed",
+    "seed:reset": "npm --prefix server run seed:reset",
+    "test": "npm --prefix server test",
+    "build": "npm --prefix client run build",
+    "install:all": "npm --prefix client install && npm --prefix server install",
+    "seed:jobs": "npm --prefix server run seed:jobs"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^4.3.4",
-    "autoprefixer": "^10.4.20",
-    "postcss": "^8.4.49",
-    "tailwindcss": "^3.4.17",
-    "vite": "^5.4.11"
+    "concurrently": "^9.1.0"
   }
 }
