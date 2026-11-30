@@ -68,22 +68,22 @@ export function PipelineTable({ className = '' }) {
         {/* Table Header */}
         <div>
           <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-card-raised border border-border-subtle flex items-center justify-center text-tsecondary">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-[3px] bg-thermal-tint border border-thermal/30 flex items-center justify-center text-tsecondary">
                 <Activity className="w-4 h-4 text-thermal" />
               </div>
               <div>
-                <h3 className="text-sm font-semibold text-tprimary tracking-tight">
+                <span className="micro-label">REAL-TIME TRADE FLOW & TELEMETRY</span>
+                <h3 className="text-base font-serif font-semibold text-tprimary tracking-tight">
                   Pipeline activity.
                 </h3>
-                <span className="micro-label">REAL-TIME TRADE FLOW & TELEMETRY</span>
               </div>
             </div>
 
             <button
               type="button"
               onClick={() => setIsViewAllOpen(true)}
-              className="text-xs font-mono font-medium text-thermal hover:text-thermal-hover inline-flex items-center gap-1 transition-colors"
+              className="text-xs font-mono font-medium text-thermal hover:text-sustainability inline-flex items-center gap-1 transition-colors hover:translate-x-0.5 duration-200"
             >
               <span>VIEW ALL</span>
               <ArrowUpRight className="w-3.5 h-3.5" />

@@ -112,22 +112,24 @@ export function Matchmaker() {
       </div>
 
       {/* Hero Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-        <div>
-          <h1 className="text-2xl sm:text-3xl lg:text-[32px] font-medium text-tprimary tracking-tight font-sans">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-2">
+        <div className="space-y-2 max-w-2xl">
+          <span className="micro-label">THERMODYNAMIC MATCHING ENGINE · CINDER AI</span>
+          <h1 className="font-editorial text-3xl sm:text-4xl lg:text-5xl font-normal text-tprimary tracking-[-0.01em] leading-[1.12]">
             Your heat has a next destination.
           </h1>
-          <p className="text-sm text-tsecondary mt-1">
-            Thermodynamic matching engine connecting data center effluent to industrial & municipal district loops.
+          <p className="text-xs sm:text-sm text-tsecondary leading-relaxed">
+            Algorithmic dispatch matching liquid-cooled server effluent to industrial & municipal district hydronic loops with real-time pipe loss calibration.
           </p>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0 w-full sm:w-auto">
           <Button
             variant="secondary"
             size="md"
             onClick={() => setIsHowItWorksOpen(true)}
             icon={HelpCircle}
+            className="w-full sm:w-auto justify-center"
           >
             How matching works
           </Button>
@@ -137,6 +139,7 @@ export function Matchmaker() {
             size="md"
             onClick={saveCurrentSearch}
             icon={BookmarkPlus}
+            className="w-full sm:w-auto justify-center"
           >
             Save search
           </Button>
@@ -150,6 +153,7 @@ export function Matchmaker() {
               setIsExchangeModalOpen(true);
             }}
             icon={PlusCircle}
+            className="w-full sm:w-auto justify-center"
           >
             Add exchange
           </Button>
@@ -384,46 +388,46 @@ export function Matchmaker() {
                         </div>
                       </div>
 
-                      {/* Right: Large Match % Badge */}
+                      {/* Right: Large Match % Badge in Slate-Sage */}
                       <div className="flex sm:flex-col items-center sm:items-end justify-between gap-1 shrink-0">
-                        <span className="font-mono text-sm sm:text-base font-bold text-thermal tabular-nums px-3 py-1 rounded-full bg-thermal/15 border border-thermal/25">
+                        <span className="font-mono text-xs sm:text-sm font-bold text-sustainability tabular-nums px-3 py-1 rounded-pill bg-sustainability-tint border border-sustainability/30 shadow-soft">
                           {facility.matchPct}% THERMAL MATCH
                         </span>
-                        <span className="text-[10px] font-mono text-tmuted hidden sm:inline">
+                        <span className="text-[10px] font-mono text-tmuted hidden sm:inline tracking-[0.06em]">
                           DATA CONFIDENCE: HIGH
                         </span>
                       </div>
                     </div>
 
-                    {/* Metrics Strip */}
-                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 p-3 rounded-element bg-canvas border border-border-subtle mt-4 text-xs font-mono">
+                    {/* Metrics Strip on Ashy White Surface */}
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 p-3 rounded-[3px] bg-ash-surface border border-stone-hairline mt-4 text-xs font-mono shadow-soft">
                       <div>
                         <span className="micro-label">DISTANCE</span>
-                        <div className="font-semibold text-tprimary mt-0.5">
+                        <div className="font-semibold text-tprimary mt-0.5 tabular-nums">
                           {facility.distanceKm} km
                         </div>
                       </div>
                       <div>
                         <span className="micro-label">HEAT DEMAND</span>
-                        <div className="font-semibold text-tprimary mt-0.5">
+                        <div className="font-semibold text-tprimary mt-0.5 tabular-nums">
                           {facility.heatDemandMW} MW
                         </div>
                       </div>
                       <div>
                         <span className="micro-label">INLET REQ.</span>
-                        <div className="font-semibold text-tprimary mt-0.5">
+                        <div className="font-semibold text-tprimary mt-0.5 tabular-nums">
                           {facility.inletC}°C
                         </div>
                       </div>
                       <div>
                         <span className="micro-label">EST. LOSS ΔT</span>
-                        <div className="font-semibold text-emerald-500 mt-0.5">
+                        <div className="font-semibold text-sustainability mt-0.5 tabular-nums">
                           {facility.estimatedLossPct}%
                         </div>
                       </div>
                       <div>
                         <span className="micro-label">OFFTAKE RATE</span>
-                        <div className="font-semibold text-thermal mt-0.5">
+                        <div className="font-semibold text-thermal mt-0.5 tabular-nums">
                           ${facility.offtakeRatePerMWh}/MWh
                         </div>
                       </div>

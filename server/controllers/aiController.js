@@ -9,6 +9,7 @@ import {
   generateMatchRationaleAI,
   analyzeJobCompatibilityAI,
   askCopilotAI,
+  getGeminiStatus,
 } from '../services/geminiService.js';
 
 export async function getMatchRationale(req, res, next) {
@@ -85,4 +86,8 @@ export async function postCopilot(req, res, next) {
   } catch (err) {
     return next(err);
   }
+}
+
+export function getAiStatus(_req, res) {
+  return res.status(200).json(getGeminiStatus());
 }

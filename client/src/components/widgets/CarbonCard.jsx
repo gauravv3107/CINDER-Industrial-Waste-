@@ -10,24 +10,24 @@ export function CarbonCard({ onOpenCertificate }) {
       <div>
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-[3px] bg-sustainability-tint border border-sustainability/30 flex items-center justify-center text-sustainability">
               <Leaf className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-tprimary tracking-tight">
+              <span className="micro-label">EMISSION OFFSET VALIDATION</span>
+              <h3 className="text-base font-serif font-semibold text-tprimary tracking-tight">
                 Lower carbon. Lasting value.
               </h3>
-              <span className="micro-label">EMISSION OFFSET VALIDATION</span>
             </div>
           </div>
-          <Award className="w-5 h-5 text-emerald-500/80" />
+          <Award className="w-5 h-5 text-sustainability/80" />
         </div>
 
         {/* Big Number */}
         <div className="my-3">
           <div className="flex items-baseline gap-2">
-            <span className="text-4xl md:text-5xl font-bold font-mono text-emerald-500 tabular-nums tracking-tight">
+            <span className="text-4xl md:text-5xl font-bold font-mono text-sustainability tabular-nums tracking-tight">
               {CARBON_METRICS.monthlyCo2AvoidedTonnes}
             </span>
             <span className="text-xs font-semibold text-tsecondary uppercase tracking-wider font-mono">
@@ -40,8 +40,8 @@ export function CarbonCard({ onOpenCertificate }) {
         </div>
 
         {/* Callout Box: 113 cars off the road */}
-        <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-element p-3.5 my-4 flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-500 shrink-0">
+        <div className="bg-sustainability-tint border border-sustainability/30 rounded-[3px] p-3.5 my-4 flex items-center gap-3">
+          <div className="w-8 h-8 rounded-pill bg-sustainability/20 flex items-center justify-center text-sustainability shrink-0">
             <Car className="w-4 h-4" />
           </div>
           <div className="text-xs">
@@ -55,7 +55,7 @@ export function CarbonCard({ onOpenCertificate }) {
         </div>
 
         {/* Methodology Footnote */}
-        <div className="text-[11px] text-tmuted leading-relaxed border-t border-border-subtle pt-3">
+        <div className="text-[11px] text-tmuted leading-relaxed border-t border-border-subtle pt-3 font-mono">
           Methodology: {CARBON_METRICS.methodologyFootnote}
         </div>
       </div>
@@ -65,15 +65,15 @@ export function CarbonCard({ onOpenCertificate }) {
         <div className="flex items-center justify-between text-xs mb-3">
           <div className="flex items-center gap-1.5 text-tmuted font-mono text-[10px]">
             <FileText className="w-3.5 h-3.5 text-thermal" />
-            <span>CARBON IMPACT CERTIFICATE</span>
+            <span className="tracking-[0.08em]">CARBON IMPACT CERTIFICATE</span>
           </div>
-          <span className="text-[9px] uppercase tracking-wider font-mono px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-500 border border-amber-500/20">
+          <span className="text-[9px] uppercase tracking-wider font-mono px-2 py-0.5 rounded-pill bg-thermal-tint text-thermal border border-thermal/30">
             DEMO ARTIFACT
           </span>
         </div>
 
         <p className="text-[11px] text-tmuted mb-3">
-          Illustrative impact record for October 2026. Non-official sample for evaluation.
+          Illustrative impact record for October 2026. Non-official sample for academic evaluation.
         </p>
 
         <Button

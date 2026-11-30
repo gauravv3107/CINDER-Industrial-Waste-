@@ -48,35 +48,35 @@ export function HeatInMotion({ className = '' }) {
     <Card className={clsx('flex flex-col justify-between overflow-hidden relative', className)}>
       {/* Top Header */}
       <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-thermal/10 border border-thermal/20 flex items-center justify-center text-thermal">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-[3px] bg-thermal-tint border border-thermal/30 flex items-center justify-center text-thermal">
             <Flame className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-tprimary tracking-tight">
+            <span className="micro-label">LIVE FLUID VELOCITY TELEMETRY</span>
+            <h3 className="text-base font-serif font-semibold text-tprimary tracking-tight">
               Heat in motion.
             </h3>
-            <span className="micro-label">LIVE FLUID VELOCITY TELEMETRY</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 font-mono text-[10px] bg-card-raised px-2.5 py-1 rounded-full border border-border-subtle">
+        <div className="flex items-center gap-2 font-mono text-[10px] bg-card px-2.5 py-1 rounded-pill border border-border-subtle shadow-soft">
           <StatusDot status="nominal" />
           <span className="text-tsecondary">Live · {lastUpdated}</span>
         </div>
       </div>
 
-      {/* Main Schematic Graphic Area */}
-      <div className="bg-canvas border border-border-subtle rounded-card p-4 sm:p-5 my-2 relative select-none">
+      {/* Main Schematic Graphic Area (Opaque Ashy White foreground #F3F2EE) */}
+      <div className="bg-ash-surface border border-stone-hairline rounded-[3px] p-4 sm:p-5 my-2 relative select-none shadow-soft">
         {/* Telemetry Flow Badges Top */}
         <div className="flex justify-between items-center text-xs font-mono mb-4 text-tmuted">
           <div className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-thermal" />
-            <span className="text-tprimary font-semibold">{flowLps} L/s SUPPLY</span>
+            <span className="text-tprimary font-semibold tabular-nums">{flowLps} L/s SUPPLY</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <span className="text-emerald-500 font-semibold">1.11 MW DELIVERED</span>
+            <span className="w-2 h-2 rounded-full bg-sustainability" />
+            <span className="text-sustainability font-semibold tabular-nums">1.11 MW DELIVERED</span>
           </div>
         </div>
 
@@ -90,29 +90,30 @@ export function HeatInMotion({ className = '' }) {
           >
             <defs>
               <linearGradient id="pipeHeatGrad" x1="0" y1="0" x2="540" y2="0" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#f97316" />
-                <stop offset="50%" stopColor="#fb923c" />
-                <stop offset="100%" stopColor="#eab308" />
+                <stop offset="0%" stopColor="#B85D3B" />
+                <stop offset="50%" stopColor="#D06F4C" />
+                <stop offset="100%" stopColor="#C97A59" />
               </linearGradient>
               <linearGradient id="pipeReturnGrad" x1="540" y1="0" x2="0" y2="0" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#0284c7" />
-                <stop offset="100%" stopColor="#38bdf8" />
+                <stop offset="0%" stopColor="#4A6B61" />
+                <stop offset="50%" stopColor="#5E8578" />
+                <stop offset="100%" stopColor="#3D5950" />
               </linearGradient>
             </defs>
 
             {/* Top Supply Pipe Tube (Background track) */}
             <path
               d="M 70 30 L 470 30"
-              stroke="var(--border-subtle)"
-              strokeWidth="10"
+              stroke="#DEDCD6"
+              strokeWidth="9"
               strokeLinecap="round"
             />
 
-            {/* Top Animated Supply Fluid Pulse */}
+            {/* Top Animated Supply Fluid Pulse (Terracotta #B85D3B) */}
             <path
               d="M 70 30 L 470 30"
               stroke="url(#pipeHeatGrad)"
-              strokeWidth="6"
+              strokeWidth="5"
               strokeDasharray="14 12"
               strokeLinecap="round"
               className={shouldAnimate ? 'animate-fluid-flow' : ''}
@@ -124,16 +125,16 @@ export function HeatInMotion({ className = '' }) {
             {/* Bottom Return Pipe Tube (Background track) */}
             <path
               d="M 470 70 L 70 70"
-              stroke="var(--border-subtle)"
-              strokeWidth="8"
+              stroke="#DEDCD6"
+              strokeWidth="7"
               strokeLinecap="round"
             />
 
-            {/* Bottom Animated Return Fluid Pulse */}
+            {/* Bottom Animated Return Fluid Pulse (Slate-Sage #4A6B61) */}
             <path
               d="M 470 70 L 70 70"
               stroke="url(#pipeReturnGrad)"
-              strokeWidth="4"
+              strokeWidth="3.5"
               strokeDasharray="10 10"
               strokeLinecap="round"
               className={shouldAnimate ? 'animate-fluid-flow' : ''}
@@ -144,67 +145,67 @@ export function HeatInMotion({ className = '' }) {
 
             {/* Node 1: ASH-01 AI Compute Source */}
             <g transform="translate(40, 10)">
-              <rect x="0" y="0" width="60" height="80" rx="8" fill="var(--bg-card)" stroke="#f97316" strokeWidth="2" />
+              <rect x="0" y="0" width="60" height="80" rx="3" fill="var(--bg-card)" stroke="#B85D3B" strokeWidth="1.5" />
               <text x="30" y="24" textAnchor="middle" fill="var(--text-primary)" fontSize="10" fontWeight="bold" fontFamily="JetBrains Mono">
                 ASH-01
               </text>
-              <text x="30" y="38" textAnchor="middle" fill="var(--text-muted)" fontSize="8" fontFamily="Inter">
+              <text x="30" y="38" textAnchor="middle" fill="var(--text-muted)" fontSize="8" fontFamily="Inter" letterSpacing="0.08em">
                 AI COMPUTE
               </text>
-              <rect x="10" y="48" width="40" height="20" rx="4" fill="#f97316" fillOpacity="0.15" />
-              <text x="30" y="62" textAnchor="middle" fill="#f97316" fontSize="12" fontWeight="bold" fontFamily="JetBrains Mono">
+              <rect x="10" y="48" width="40" height="20" rx="2" fill="#B85D3B" fillOpacity="0.12" />
+              <text x="30" y="62" textAnchor="middle" fill="#B85D3B" fontSize="12" fontWeight="bold" fontFamily="JetBrains Mono">
                 {tNode1}°C
               </text>
             </g>
 
             {/* Flow Arrow Mid 1 */}
             <g transform="translate(160, 22)">
-              <circle cx="10" cy="8" r="10" fill="var(--bg-card-raised)" stroke="var(--border-subtle)" strokeWidth="1" />
-              <path d="M 7 8 L 13 8 M 10 5 L 13 8 L 10 11" stroke="#f97316" strokeWidth="1.5" strokeLinecap="round" />
+              <circle cx="10" cy="8" r="9" fill="var(--bg-card)" stroke="#DEDCD6" strokeWidth="1" />
+              <path d="M 7 8 L 13 8 M 10 5 L 13 8 L 10 11" stroke="#B85D3B" strokeWidth="1.5" strokeLinecap="round" />
             </g>
 
             {/* Node 2: HX-04 Heat Exchanger */}
             <g transform="translate(240, 10)">
-              <rect x="0" y="0" width="60" height="80" rx="8" fill="var(--bg-card)" stroke="#fb923c" strokeWidth="2" />
+              <rect x="0" y="0" width="60" height="80" rx="3" fill="var(--bg-card)" stroke="#C97A59" strokeWidth="1.5" />
               <text x="30" y="24" textAnchor="middle" fill="var(--text-primary)" fontSize="10" fontWeight="bold" fontFamily="JetBrains Mono">
                 HX-04
               </text>
-              <text x="30" y="38" textAnchor="middle" fill="var(--text-muted)" fontSize="8" fontFamily="Inter">
+              <text x="30" y="38" textAnchor="middle" fill="var(--text-muted)" fontSize="8" fontFamily="Inter" letterSpacing="0.08em">
                 SUBSTATION
               </text>
-              <rect x="10" y="48" width="40" height="20" rx="4" fill="#fb923c" fillOpacity="0.15" />
-              <text x="30" y="62" textAnchor="middle" fill="#fb923c" fontSize="12" fontWeight="bold" fontFamily="JetBrains Mono">
+              <rect x="10" y="48" width="40" height="20" rx="2" fill="#C97A59" fillOpacity="0.12" />
+              <text x="30" y="62" textAnchor="middle" fill="#C97A59" fontSize="12" fontWeight="bold" fontFamily="JetBrains Mono">
                 {tNode2}°C
               </text>
             </g>
 
             {/* Flow Arrow Mid 2 */}
             <g transform="translate(360, 22)">
-              <circle cx="10" cy="8" r="10" fill="var(--bg-card-raised)" stroke="var(--border-subtle)" strokeWidth="1" />
-              <path d="M 7 8 L 13 8 M 10 5 L 13 8 L 10 11" stroke="#eab308" strokeWidth="1.5" strokeLinecap="round" />
+              <circle cx="10" cy="8" r="9" fill="var(--bg-card)" stroke="#DEDCD6" strokeWidth="1" />
+              <path d="M 7 8 L 13 8 M 10 5 L 13 8 L 10 11" stroke="#4A6B61" strokeWidth="1.5" strokeLinecap="round" />
             </g>
 
-            {/* Node 3: Potomac District Loop Off-taker */}
+            {/* Node 3: Potomac District Loop Off-taker (Slate-Sage #4A6B61) */}
             <g transform="translate(440, 10)">
-              <rect x="0" y="0" width="60" height="80" rx="8" fill="var(--bg-card)" stroke="#10b981" strokeWidth="2" />
+              <rect x="0" y="0" width="60" height="80" rx="3" fill="var(--bg-card)" stroke="#4A6B61" strokeWidth="1.5" />
               <text x="30" y="24" textAnchor="middle" fill="var(--text-primary)" fontSize="10" fontWeight="bold" fontFamily="JetBrains Mono">
                 POTOMAC
               </text>
-              <text x="30" y="38" textAnchor="middle" fill="var(--text-muted)" fontSize="8" fontFamily="Inter">
+              <text x="30" y="38" textAnchor="middle" fill="var(--text-muted)" fontSize="8" fontFamily="Inter" letterSpacing="0.08em">
                 DISTRICT LOOP
               </text>
-              <rect x="10" y="48" width="40" height="20" rx="4" fill="#10b981" fillOpacity="0.15" />
-              <text x="30" y="62" textAnchor="middle" fill="#10b981" fontSize="12" fontWeight="bold" fontFamily="JetBrains Mono">
+              <rect x="10" y="48" width="40" height="20" rx="2" fill="#4A6B61" fillOpacity="0.12" />
+              <text x="30" y="62" textAnchor="middle" fill="#4A6B61" fontSize="12" fontWeight="bold" fontFamily="JetBrains Mono">
                 {tNode3}°C
               </text>
             </g>
           </svg>
         </div>
 
-        {/* Return Line Telemetry Label */}
+        {/* Return Line Telemetry Label (Slate-Sage) */}
         <div className="flex justify-between items-center text-[11px] font-mono text-tmuted pt-1">
-          <span className="text-sky-500 font-medium">RETURN LOOP {tReturn}°C</span>
-          <span>DN150 INSULATED TRUNK · 2.4 KM</span>
+          <span className="text-sustainability font-semibold tabular-nums">RETURN LOOP {tReturn}°C</span>
+          <span className="text-[10px]">DN150 INSULATED TRUNK · 2.4 KM</span>
         </div>
       </div>
 
@@ -212,9 +213,9 @@ export function HeatInMotion({ className = '' }) {
       <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border-subtle text-[11px] font-mono text-tmuted">
         <div className="flex items-center gap-1.5">
           <Gauge className="w-3.5 h-3.5 text-tsecondary" />
-          <span>ΔT 18.0°C · PRESSURE 3.2 BAR</span>
+          <span className="tabular-nums">ΔT 18.0°C · PRESSURE 3.2 BAR</span>
         </div>
-        <div className="text-emerald-500 font-semibold tracking-wide">
+        <div className="text-sustainability font-semibold tracking-wide">
           VALVES OPEN — STABLE
         </div>
       </div>

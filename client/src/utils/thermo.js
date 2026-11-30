@@ -6,6 +6,61 @@
 export const CP_WATER = 4.184;
 
 /**
+ * Real-world industrial baseline constants
+ * References: Fortum/Microsoft Helsinki waste-heat network, ASHRAE TC 9.9 W3/W4 liquid cooling, IEA/EEA district energy metrics
+ */
+export const THERMO_BENCHMARKS = {
+  // District heating supply class (EN 13941 pre-insulated bonded pipe networks)
+  standardPipeLossPerKmPct: 3.08, // ~0.15°C to 0.28°C per km
+  cpWaterKJkgK: 4.184,
+  naturalGasBoilerEmissionFactorTonnePerMWh: 0.202, // 202 g CO2/kWh_th (EU/US standard natural gas boiler efficiency ~88-92%)
+  pjmGridDisplacedEmissionFactorTonnePerMWh: 0.390, // PJM interconnection territorial emission displacement
+  industrialHeatPumpIsentropicEfficiency: 0.55, // Typical ammonia/R1233zd(E) high-lift heat pump
+  annualOperatingHoursBaseline: 8760, // 24/7/365 baseload data center continuous generation
+};
+
+/**
+ * Calculate Carnot & realistic Coefficient of Performance (COP) for temperature lift
+ * Used when source supply coolant is below target off-taker inlet requirement
+ * @param {number} supplyTempC Source heat temperature (°C)
+ * @param {number} sinkInletC Target off-taker requirement (°C)
+ * @param {number} [isentropicEff=0.55] Heat pump mechanical/isentropic efficiency
+ * @returns {{ copCarnot: number, copReal: number, liftRequiredC: number, directExchangeFeasible: boolean }}
+ */
+export function calculateHeatPumpCOP(supplyTempC, sinkInletC, isentropicEff = 0.55) {
+  const liftRequiredC = Math.max(0, sinkInletC - supplyTempC);
+  if (liftRequiredC === 0) {
+    return {
+      copCarnot: 99.0,
+      copReal: 99.0,
+      liftRequiredC: 0,
+      directExchangeFeasible: true,
+    };
+  }
+  const tSinkK = sinkInletC + 273.15;
+  const tSourceK = supplyTempC + 273.15;
+  const copCarnot = tSinkK / (tSinkK - tSourceK);
+  const copReal = Number((copCarnot * isentropicEff).toFixed(2));
+  return {
+    copCarnot: Number(copCarnot.toFixed(2)),
+    copReal: Math.max(2.1, Math.min(copReal, 12.0)),
+    liftRequiredC,
+    directExchangeFeasible: false,
+  };
+}
+
+/**
+ * Calculate avoided CO2e emissions (tonnes) based on displaced thermal generation
+ * @param {number} thermalMWh Recaptured thermal energy in MWh
+ * @param {number} [emissionFactor=0.390] Regional displacement factor in tCO2e/MWh
+ * @returns {number} Avoided emissions in tonnes CO2e
+ */
+export function calculateAvoidedCo2e(thermalMWh, emissionFactor = 0.390) {
+  if (!thermalMWh || thermalMWh <= 0) return 0;
+  return Number((thermalMWh * emissionFactor).toFixed(2));
+}
+
+/**
  * Calculate recoverable thermal capacity in Megawatts (MW)
  * Q_dot = mass_flow * cp * delta_T
  * @param {number} flowLps Flow rate in L/s (kg/s for water)
@@ -42,27 +97,27 @@ export function calculatePipeLossPct(distanceKm, supplyTempC, ambientSoilTempC =
 /**
  * Get threshold status and color tokens for thermodynamic loss
  * @param {number} lossPct
- * @returns {{ label: string, color: 'emerald' | 'amber' | 'rose', badgeClass: string }}
+ * @returns {{ label: string, color: 'sustainability' | 'thermal' | 'rose', badgeClass: string }}
  */
 export function getLossThreshold(lossPct) {
   if (lossPct <= 10.0) {
     return {
       label: 'Within threshold',
-      color: 'emerald',
-      badgeClass: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20',
+      color: 'sustainability',
+      badgeClass: 'bg-sustainability-tint text-sustainability border-sustainability/30',
     };
   }
   if (lossPct <= 15.0) {
     return {
       label: 'Approaching limit',
-      color: 'amber',
-      badgeClass: 'bg-amber-500/10 text-amber-500 border-amber-500/20',
+      color: 'thermal',
+      badgeClass: 'bg-thermal-tint text-thermal border-thermal/30',
     };
   }
   return {
     label: 'Exceeds limit',
     color: 'rose',
-    badgeClass: 'bg-rose-500/10 text-rose-500 border-rose-500/20',
+    badgeClass: 'bg-rose-500/10 text-rose-600 border-rose-500/20',
   };
 }
 

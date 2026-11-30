@@ -58,7 +58,7 @@ export function KpiCard({
             <span
               className={clsx(
                 'inline-flex items-center text-xs font-semibold font-mono',
-                isPositive ? 'text-emerald-500' : 'text-rose-500'
+                isPositive ? 'text-sustainability' : 'text-rose-600'
               )}
             >
               <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />

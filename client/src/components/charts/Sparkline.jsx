@@ -14,9 +14,9 @@ export function Sparkline({
   const range = max - min || 1;
 
   const colorClasses = {
-    thermal: 'bg-thermal/30 group-hover:bg-thermal/50 [&.last]:bg-thermal',
-    sustainability: 'bg-emerald-500/30 group-hover:bg-emerald-500/50 [&.last]:bg-emerald-500',
-  }[color];
+    thermal: 'bg-thermal/30 group-hover:bg-thermal/60 [&.last]:bg-thermal',
+    sustainability: 'bg-sustainability/30 group-hover:bg-sustainability/60 [&.last]:bg-sustainability',
+  }[color] || 'bg-thermal/30 [&.last]:bg-thermal';
 
   return (
     <div

@@ -15,15 +15,15 @@ export function SegmentedControl({
   }[size];
 
   const itemSizeClasses = {
-    sm: 'px-2 py-1 rounded-lg',
-    md: 'px-3 py-1.5 rounded-element',
-    lg: 'px-4 py-2 rounded-element',
+    sm: 'px-2.5 py-1 rounded-[6px]',
+    md: 'px-3 py-1.5 rounded-[8px]',
+    lg: 'px-4 py-2 rounded-[8px]',
   }[size];
 
   return (
     <div
       className={clsx(
-        'inline-flex items-center bg-card-raised border border-border-subtle rounded-element select-none',
+        'inline-flex items-center bg-card border border-border-subtle rounded-pill select-none shadow-soft',
         sizeClasses,
         className
       )}
@@ -43,11 +43,11 @@ export function SegmentedControl({
             aria-selected={isSelected}
             onClick={() => onChange(optVal)}
             className={clsx(
-              'flex items-center justify-center gap-1.5 font-medium transition-all duration-150',
+              'flex items-center justify-center gap-1.5 font-medium transition-all duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)]',
               itemSizeClasses,
               isSelected
-                ? 'bg-card text-tprimary shadow-sm font-semibold'
-                : 'text-tmuted hover:text-tsecondary'
+                ? 'bg-ash-surface text-thermal font-semibold shadow-sm border border-stone-hairline/80'
+                : 'text-tmuted hover:text-tprimary hover:bg-card-raised/60'
             )}
           >
             {optIcon}

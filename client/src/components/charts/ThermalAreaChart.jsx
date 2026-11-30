@@ -13,30 +13,30 @@ import { SegmentedControl } from '../ui/SegmentedControl';
 import { TIME_SERIES_MAP } from '../../data/timeseries';
 import { KPI_DATA_BY_RANGE } from '../../data/kpis';
 
-// Custom Tooltip Card
+// Custom Tooltip Card in Editorial Swiss-Grid Styling
 const CustomTooltip = ({ active, payload }) => {
   if (active && payload && payload.length) {
     const data = payload[0].payload;
     return (
-      <div className="bg-slate-900 border border-slate-700 text-slate-100 p-3 rounded-card shadow-xl text-xs backdrop-blur-md">
-        <div className="font-mono text-[10px] text-slate-400 uppercase tracking-wider mb-1.5">
+      <div className="bg-card border border-stone-hairline text-tprimary p-3 rounded-[3px] shadow-soft text-xs z-30">
+        <div className="font-mono text-[10px] text-tmuted tracking-[0.1em] uppercase mb-1.5 pb-1 border-b border-border-subtle">
           {data.fullDate}
         </div>
         <div className="flex items-center gap-2 mb-1">
           <span className="w-2 h-2 rounded-full bg-thermal" />
-          <span className="text-slate-300">Recovered Output:</span>
-          <span className="font-mono font-semibold text-white tabular-nums">
+          <span className="text-tsecondary">Recovered Output:</span>
+          <span className="font-mono font-semibold text-tprimary tabular-nums">
             {data.recoveredMWh} MWh
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-slate-400" />
-          <span className="text-slate-400">Off-taker Demand:</span>
-          <span className="font-mono text-slate-300 tabular-nums">
+          <span className="w-2 h-2 rounded-full bg-sustainability" />
+          <span className="text-tsecondary">Off-taker Demand:</span>
+          <span className="font-mono text-tprimary tabular-nums">
             {data.demandMWh} MWh
           </span>
         </div>
-        <div className="mt-2 pt-1.5 border-t border-slate-800 flex justify-between font-mono text-[10px] text-emerald-400">
+        <div className="mt-2 pt-1.5 border-t border-border-subtle flex justify-between font-mono text-[10px] text-sustainability font-semibold">
           <span>Match Efficiency</span>
           <span>{data.efficiencyPct}%</span>
         </div>
@@ -59,7 +59,8 @@ export function ThermalAreaChart({ activeRange = '30d', onRangeChange }) {
       {/* Chart Header & Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div>
-          <h2 className="text-base md:text-lg font-semibold text-tprimary tracking-tight">
+          <span className="micro-label">THERMODYNAMIC RECOVERY CURVE</span>
+          <h2 className="text-base md:text-lg font-serif font-semibold text-tprimary tracking-tight mt-0.5">
             From waste heat to working energy.
           </h2>
           <p className="text-xs text-tsecondary mt-0.5">
@@ -80,14 +81,14 @@ export function ThermalAreaChart({ activeRange = '30d', onRangeChange }) {
       </div>
 
       {/* Legend */}
-      <div className="flex items-center gap-6 mb-3 text-xs">
+      <div className="flex items-center gap-6 mb-3 text-xs font-mono">
         <div className="flex items-center gap-2">
           <span className="w-3 h-1 rounded-full bg-thermal" />
           <span className="text-tsecondary font-medium">Recaptured output (MWh)</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="w-3 h-0.5 border-b border-dashed border-slate-400" />
-          <span className="text-tmuted font-medium">Baseline demand (MWh)</span>
+          <span className="w-3 h-0.5 border-b border-dashed border-sustainability" />
+          <span className="text-sustainability font-medium">Baseline demand (MWh)</span>
         </div>
       </div>
 
@@ -99,17 +100,18 @@ export function ThermalAreaChart({ activeRange = '30d', onRangeChange }) {
             margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
           >
             <defs>
-              <linearGradient id="thermalGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#f97316" stopOpacity={0.4} />
-                <stop offset="95%" stopColor="#f97316" stopOpacity={0.0} />
+              <linearGradient id="thermalTerracottaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#B85D3B" stopOpacity={0.35} />
+                <stop offset="95%" stopColor="#B85D3B" stopOpacity={0.0} />
               </linearGradient>
             </defs>
 
             <CartesianGrid
-              strokeDasharray="3 3"
+              strokeDasharray="4 4"
               vertical={false}
-              stroke="var(--border-subtle)"
-              opacity={0.6}
+              stroke="#DEDCD6"
+              strokeWidth={1}
+              opacity={0.8}
             />
 
             <XAxis
@@ -117,7 +119,7 @@ export function ThermalAreaChart({ activeRange = '30d', onRangeChange }) {
               stroke="var(--text-muted)"
               fontSize={10}
               tickLine={false}
-              axisLine={{ stroke: 'var(--border-subtle)' }}
+              axisLine={{ stroke: '#DEDCD6' }}
               fontFamily="JetBrains Mono, monospace"
             />
 
@@ -132,27 +134,27 @@ export function ThermalAreaChart({ activeRange = '30d', onRangeChange }) {
 
             <Tooltip
               content={<CustomTooltip />}
-              cursor={{ stroke: '#f97316', strokeWidth: 1.5, strokeDasharray: '4 4' }}
+              cursor={{ stroke: '#B85D3B', strokeWidth: 1.5, strokeDasharray: '4 4' }}
             />
 
-            {/* Demand baseline (dashed) */}
+            {/* Demand baseline (Slate-Sage dashed line) */}
             <Line
               type="monotone"
               dataKey="demandMWh"
-              stroke="#94a3b8"
+              stroke="#4A6B61"
               strokeDasharray="4 4"
-              strokeWidth={1.5}
+              strokeWidth={1.8}
               dot={false}
             />
 
-            {/* Recovered Output (solid area with gradient) */}
+            {/* Recovered Output (Muted Terracotta solid area with gradient) */}
             <Area
               type="monotone"
               dataKey="recoveredMWh"
-              stroke="#f97316"
+              stroke="#B85D3B"
               strokeWidth={2.5}
               fillOpacity={1}
-              fill="url(#thermalGradient)"
+              fill="url(#thermalTerracottaGrad)"
             />
           </AreaChart>
         </ResponsiveContainer>
@@ -162,9 +164,9 @@ export function ThermalAreaChart({ activeRange = '30d', onRangeChange }) {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pt-4 border-t border-border-subtle mt-4 text-xs font-mono">
         <div className="text-tsecondary flex items-center gap-1.5">
           <span className="text-tmuted">AVERAGE:</span>
-          <span className="font-semibold text-tprimary">{summary.averageMwhPerDay}</span>
+          <span className="font-semibold text-tprimary tabular-nums">{summary.averageMwhPerDay}</span>
         </div>
-        <div className="text-emerald-500 font-medium">
+        <div className="text-sustainability font-semibold tracking-wide">
           {summary.gainOverPrevious}
         </div>
       </div>

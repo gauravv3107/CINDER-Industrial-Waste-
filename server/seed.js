@@ -3,7 +3,7 @@
  * @author Developer 2 (Backend & Database Engineer)
  * @description Idempotent MongoDB seeder loading demo users, thermal exchanges, hardware listings, jobs, bids, and notifications.
  */
-import 'dotenv/config';
+import './config/env.js';
 import bcrypt from 'bcryptjs';
 import { fileURLToPath } from 'url';
 import { connectDB, disconnectDB } from './config/db.js';

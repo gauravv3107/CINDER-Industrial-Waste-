@@ -9,6 +9,7 @@ import { Button } from '../ui/Button';
 import { Skeleton } from '../ui/Skeleton';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import { askCopilot } from '../../services/aiService';
+import { getCopilotSourceBadge } from '../../utils/aiSource';
 import { Sparkles, Send, Bot, User } from 'lucide-react';
 import clsx from 'clsx';
 
@@ -66,7 +67,8 @@ export function CopilotDrawer() {
         {
           role: 'assistant',
           content: res.reply,
-          source: res.source || 'fallback',
+          source: res.source === 'gemini' ? 'gemini' : 'fallback',
+          model: res.source === 'gemini' ? res.model || null : null,
         },
       ]);
       if (Array.isArray(res.suggestedPrompts) && res.suggestedPrompts.length > 0) {
@@ -93,15 +95,16 @@ export function CopilotDrawer() {
 
   return (
     <>
-      {/* Floating Copilot Trigger Button */}
+      {/* Floating Copilot Trigger Button with 14s subtle ambient drift & hover inversion */}
       <button
         type="button"
         onClick={() => setIsOpen(true)}
         aria-label="Open CINDER Copilot"
-        className="fixed bottom-6 right-6 z-40 flex items-center gap-2 px-4 py-2.5 rounded-full bg-thermal hover:bg-thermal-hover text-white shadow-lg border border-orange-400/30 transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-thermal print:hidden"
+        className="fixed bottom-6 right-6 z-40 flex items-center gap-2 px-4 py-2.5 rounded-pill bg-thermal text-white shadow-soft border border-thermal/40 animate-copilot-drift hover-invert-terracotta focus:outline-none focus-visible:ring-1 focus-visible:ring-thermal print:hidden font-mono text-xs tracking-[0.03em]"
       >
-        <Sparkles className="w-4 h-4" />
-        <span className="text-xs font-semibold tracking-tight">CINDER Copilot</span>
+        <Sparkles className="w-3.5 h-3.5" />
+        <span className="font-sans font-medium">Ask Cinder Copilot</span>
+        <span className="font-mono text-xs">↗</span>
       </button>
 
       <Drawer
@@ -126,29 +129,39 @@ export function CopilotDrawer() {
                   )}
                 >
                   {!isUser && (
-                    <div className="w-7 h-7 rounded-full bg-thermal/15 border border-thermal/30 text-thermal flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-7 h-7 rounded-[3px] bg-thermal-tint border border-thermal/30 text-thermal flex items-center justify-center shrink-0 mt-0.5">
                       <Bot className="w-3.5 h-3.5" />
                     </div>
                   )}
 
                   <div
                     className={clsx(
-                      'max-w-[82%] rounded-card p-3 space-y-1.5 leading-relaxed',
+                      'max-w-[84%] rounded-[3px] p-3 space-y-1.5 leading-relaxed text-xs shadow-soft',
                       isUser
-                        ? 'bg-thermal text-white'
-                        : 'bg-card-raised border border-border-subtle text-tprimary'
+                        ? 'bg-thermal text-white font-medium'
+                        : 'bg-card border border-border-subtle text-tprimary'
                     )}
                   >
                     <p className="whitespace-pre-wrap">{msg.content}</p>
-                    {!isUser && msg.source && msg.source !== 'system' && (
-                      <div className="font-mono text-[9px] uppercase tracking-wider text-tmuted">
-                        {msg.source === 'gemini' ? 'Gemini AI' : 'Fallback Engine'}
-                      </div>
-                    )}
+                    {(() => {
+                      const badge = getCopilotSourceBadge(msg);
+                      if (!badge) return null;
+                      return (
+                        <div
+                          data-ai-source={badge.source}
+                          className={clsx(
+                            'font-mono text-[9px] uppercase tracking-[0.1em]',
+                            badge.source === 'gemini' ? 'text-sustainability font-semibold' : 'text-tmuted'
+                          )}
+                        >
+                          {badge.displayText}
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   {isUser && (
-                    <div className="w-7 h-7 rounded-full bg-card-raised border border-border-subtle text-tsecondary flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-7 h-7 rounded-[3px] bg-card border border-border-subtle text-tsecondary flex items-center justify-center shrink-0 mt-0.5">
                       <User className="w-3.5 h-3.5" />
                     </div>
                   )}
@@ -158,10 +171,10 @@ export function CopilotDrawer() {
 
             {isLoading && (
               <div className="flex gap-2.5 items-start">
-                <div className="w-7 h-7 rounded-full bg-thermal/15 border border-thermal/30 text-thermal flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 rounded-[3px] bg-thermal-tint border border-thermal/30 text-thermal flex items-center justify-center shrink-0">
                   <Bot className="w-3.5 h-3.5 animate-pulse" />
                 </div>
-                <div className="flex-1 space-y-2 p-3 rounded-card bg-card-raised border border-border-subtle">
+                <div className="flex-1 space-y-2 p-3 rounded-[3px] bg-card border border-border-subtle">
                   <Skeleton className="h-3 w-3/4" />
                   <Skeleton className="h-3 w-1/2" />
                 </div>
@@ -179,7 +192,7 @@ export function CopilotDrawer() {
                   type="button"
                   disabled={isLoading}
                   onClick={() => sendMessage(prompt)}
-                  className="text-[11px] px-2.5 py-1 rounded-full bg-card-raised border border-border-subtle hover:border-thermal text-tsecondary hover:text-tprimary transition-colors text-left"
+                  className="text-[11px] px-2.5 py-1 rounded-pill bg-card border border-border-subtle hover:border-thermal text-tsecondary hover:text-thermal hover:-translate-y-0.5 transition-all duration-200 text-left"
                 >
                   {prompt}
                 </button>
@@ -188,14 +201,14 @@ export function CopilotDrawer() {
           </div>
 
           {/* Input Composer */}
-          <form onSubmit={handleSubmit} className="pt-2 border-t border-border-subtle flex items-center gap-2">
+          <form onSubmit={handleSubmit} className="pt-2.5 border-t border-border-subtle flex items-center gap-2">
             <input
               type="text"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               placeholder="Ask about delta-T fit, pipe loss, or hardware..."
               aria-label="Ask CINDER Copilot"
-              className="flex-1 bg-card border border-border-subtle rounded-element px-3 py-2 text-xs text-tprimary placeholder:text-tmuted focus:outline-none focus:border-thermal focus:ring-1 focus:ring-thermal"
+              className="flex-1 bg-card border border-border-subtle rounded-[3px] px-3 py-2 text-xs text-tprimary placeholder:text-tmuted focus:outline-none focus:border-thermal focus:ring-1 focus:ring-thermal"
             />
             <Button
               type="submit"

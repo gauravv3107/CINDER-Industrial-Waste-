@@ -76,7 +76,12 @@ export function AuthModal() {
         });
         setErrors(mapped);
       }
-      setServerError(err.message || 'Authentication failed. Please check your credentials.');
+      const isNetworkDown = err.isNetworkError || err.status === 0 || err.message?.includes('reach');
+      setServerError(
+        isNetworkDown
+          ? 'API server is offline. Start the server with: cd server && node server.js'
+          : err.message || 'Authentication failed. Please check your credentials.'
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -88,7 +93,12 @@ export function AuthModal() {
     try {
       await loginAsDemo(role);
     } catch (err) {
-      setServerError(err.message || 'Could not sign in with demo account.');
+      const isNetworkDown = err.isNetworkError || err.status === 0 || err.message?.includes('reach');
+      setServerError(
+        isNetworkDown
+          ? 'API server is offline. Start the server with: cd server && node server.js'
+          : err.message || 'Could not sign in with demo account.'
+      );
     } finally {
       setDemoLoadingRole('');
     }
@@ -103,9 +113,9 @@ export function AuthModal() {
     >
       <div className="space-y-5">
         {/* Header & Mode Switcher */}
-        <div className="flex items-center justify-between border-b border-border-subtle pb-3">
+        <div className="flex items-center justify-between border-b border-stone-hairline pb-3">
           <div>
-            <h2 className="text-base font-semibold text-tprimary tracking-tight">
+            <h2 className="font-editorial text-lg font-semibold text-tprimary tracking-tight">
               {mode === 'login' ? 'Sign in to CINDER' : 'Create CINDER Account'}
             </h2>
             <p className="text-xs text-tmuted mt-0.5">
@@ -142,7 +152,7 @@ export function AuthModal() {
         </div>
 
         {/* One-Click Demo Role Switcher Bar */}
-        <div className="p-3.5 rounded-card bg-card-raised border border-border-subtle space-y-2.5">
+        <div className="p-3.5 rounded-[3px] bg-ash-surface border border-stone-hairline space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="micro-label text-thermal font-semibold">
               ONE-CLICK DEMO ROLE SWITCHER
@@ -155,7 +165,7 @@ export function AuthModal() {
               type="button"
               disabled={Boolean(demoLoadingRole)}
               onClick={() => handleDemoLogin('operator')}
-              className="flex flex-col items-center gap-1 p-2.5 rounded-element bg-card border border-border-subtle hover:border-thermal text-xs transition-colors disabled:opacity-50"
+              className="flex flex-col items-center gap-1 p-2.5 rounded-[3px] bg-card border border-stone-hairline hover:border-thermal hover:-translate-y-0.5 text-xs transition-all duration-[280ms] disabled:opacity-50"
             >
               <Cpu className="w-4 h-4 text-thermal" />
               <span className="font-semibold text-tprimary">
@@ -168,28 +178,33 @@ export function AuthModal() {
               type="button"
               disabled={Boolean(demoLoadingRole)}
               onClick={() => handleDemoLogin('buyer')}
-              className="flex flex-col items-center gap-1 p-2.5 rounded-element bg-card border border-border-subtle hover:border-emerald-500 text-xs transition-colors disabled:opacity-50"
+              className="flex flex-col items-center gap-1 p-2.5 rounded-[3px] bg-card border border-stone-hairline hover:border-sustainability hover:-translate-y-0.5 text-xs transition-all duration-[280ms] disabled:opacity-50"
             >
-              <Factory className="w-4 h-4 text-emerald-500" />
+              <Factory className="w-4 h-4 text-sustainability" />
               <span className="font-semibold text-tprimary">
                 {demoLoadingRole === 'buyer' ? 'Signing in...' : 'Buyer'}
               </span>
-              <span className="text-[10px] text-tmuted font-mono">Bid & Offtake</span>
+              <span className="text-[10px] text-tmuted font-mono">Bid &amp; Offtake</span>
             </button>
 
             <button
               type="button"
               disabled={Boolean(demoLoadingRole)}
               onClick={() => handleDemoLogin('technician')}
-              className="flex flex-col items-center gap-1 p-2.5 rounded-element bg-card border border-border-subtle hover:border-sky-400 text-xs transition-colors disabled:opacity-50"
+              className="flex flex-col items-center gap-1 p-2.5 rounded-[3px] bg-card border border-stone-hairline hover:border-thermal hover:-translate-y-0.5 text-xs transition-all duration-[280ms] disabled:opacity-50"
             >
-              <Wrench className="w-4 h-4 text-sky-400" />
+              <Wrench className="w-4 h-4 text-sustainability" />
               <span className="font-semibold text-tprimary">
                 {demoLoadingRole === 'technician' ? 'Signing in...' : 'Technician'}
               </span>
               <span className="text-[10px] text-tmuted font-mono">Apply Jobs</span>
             </button>
           </div>
+
+          {/* Demo password hint */}
+          <p className="text-[10px] text-tmuted font-mono pt-1 border-t border-stone-hairline">
+            Manual login password: <span className="text-thermal">CinderDemo2026!</span>
+          </p>
         </div>
 
         {/* Server Error Banner */}

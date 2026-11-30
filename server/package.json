@@ -10,11 +10,11 @@
     "dev": "node --watch server.js",
     "seed": "node seed.js",
     "seed:reset": "node seed.js --reset",
-    "test": "node --test --test-timeout=60000 tests/api.test.js",
+    "test": "node --test --test-timeout=60000 tests/api.test.js tests/gemini.test.js",
     "seed:jobs": "node seedJobs.js"
   },
   "dependencies": {
-    "@google/generative-ai": "^0.24.1",
+    "@google/genai": "^3.6.1",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",

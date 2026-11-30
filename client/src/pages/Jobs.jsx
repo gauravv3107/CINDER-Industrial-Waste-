@@ -98,22 +98,24 @@ export function Jobs() {
       </div>
 
       {/* Hero Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-        <div>
-          <h1 className="text-2xl sm:text-3xl lg:text-[32px] font-medium text-tprimary tracking-tight font-sans">
-            Good work. Real-world impact.
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-2">
+        <div className="space-y-2 max-w-2xl">
+          <span className="micro-label">SPECIALIZED TECHNICAL DISPATCH · WORKFORCE DEVELOPMENT</span>
+          <h1 className="font-editorial text-3xl sm:text-4xl lg:text-5xl font-normal text-tprimary tracking-[-0.01em] leading-[1.12]">
+            More life. Less footprint.
           </h1>
-          <p className="text-sm text-tsecondary mt-1">
-            The skilled people behind circular infrastructure. Find your next HVAC, cooling or thermal piping contract.
+          <p className="text-xs sm:text-sm text-tsecondary leading-relaxed">
+            The certified technicians behind circular infrastructure. Commissioning direct-to-chip manifolds, EPA 608 hydronics, and BMS control networks across Northern Virginia.
           </p>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0 w-full sm:w-auto">
           <Button
             variant="secondary"
             size="md"
             onClick={() => setIsSavedDrawerOpen(true)}
             icon={Bookmark}
+            className="w-full sm:w-auto justify-center"
           >
             Saved jobs · {savedJobs.length}
           </Button>

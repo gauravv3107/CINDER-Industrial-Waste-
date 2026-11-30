@@ -5,7 +5,7 @@
  */
 import { Router } from 'express';
 import { body } from 'express-validator';
-import { getMatchRationale, getJobCompatibility, postCopilot } from '../controllers/aiController.js';
+import { getMatchRationale, getJobCompatibility, postCopilot, getAiStatus } from '../controllers/aiController.js';
 import { optionalAuth } from '../middleware/auth.js';
 import { handleValidationErrors } from '../middleware/validate.js';
 
@@ -41,5 +41,8 @@ router.post(
   ],
   postCopilot
 );
+
+// Diagnostic: returns AI config status (no credentials exposed)
+router.get('/status', getAiStatus);
 
 export default router;

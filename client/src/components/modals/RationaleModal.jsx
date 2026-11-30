@@ -97,8 +97,11 @@ export function RationaleModal({
               {isTyping && <span className="animate-pulse">● ANALYZING...</span>}
             </div>
             {data?.source && (
-              <span className="px-2 py-0.5 rounded bg-card border border-border-subtle text-tmuted">
-                {data.source === 'gemini' ? 'Gemini AI' : 'Fallback Engine'}
+              <span
+                data-ai-source={data.source === 'gemini' ? 'gemini' : 'fallback'}
+                className="px-2 py-0.5 rounded bg-card border border-border-subtle text-tmuted"
+              >
+                {data.source === 'gemini' ? 'GEMINI AI' : 'DETERMINISTIC ENGINE'}
               </span>
             )}
           </div>
@@ -185,7 +188,7 @@ export function RationaleModal({
         {/* Footer info strip */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pt-4 border-t border-border-subtle text-[11px] font-mono text-tmuted">
           <div>
-            <span>THERMAL MODEL v2.4 · UPDATED 01 NOV · 09:42 UTC</span>
+            <span>{data?.modelVer || 'THERMAL MODEL v2.4'}</span>
           </div>
           <div>
             <span>Based on facility-supplied operating data</span>

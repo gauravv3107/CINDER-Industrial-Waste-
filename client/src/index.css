@@ -4,8 +4,6 @@
 @import '@fontsource/jetbrains-mono/400.css';
 @import '@fontsource/jetbrains-mono/500.css';
 @import '@fontsource/jetbrains-mono/600.css';
-@import '@fontsource/newsreader/400.css';
-@import '@fontsource/newsreader/500.css';
 
 @tailwind base;
 @tailwind components;
@@ -13,37 +11,43 @@
 
 @layer base {
   :root {
-    /* Light Theme Tokens */
-    --bg-canvas: #FAFAFA;
-    --bg-card: #FFFFFF;
-    --bg-card-raised: #F8FAFC;
-    --border-subtle: #E2E8F0;
-    --border-strong: #CBD5E1;
-    --text-primary: #0F172A;
-    --text-secondary: #475569;
-    --text-muted: #94A3B8;
-    --accent-thermal: #EA580C;
-    --accent-thermal-hover: #C2410C;
-    --accent-thermal-tint: #FFF7ED;
-    --accent-sustainability: #059669;
-    --accent-sustainability-tint: #ECFDF5;
+    /* Ashy White & Editorial Swiss-Grid Palette */
+    --bg-canvas: #F3F2EE;
+    --bg-card: #FAF9F6;
+    --bg-card-raised: #FFFFFF;
+    --border-subtle: #DEDCD6;
+    --border-strong: #C5C2BA;
+    --border-hairline: #DEDCD6;
+    --text-primary: #18181B;
+    --text-secondary: #6E6D68;
+    --text-muted: #8E8D86;
+    --accent-thermal: #B85D3B;
+    --accent-thermal-hover: #9E4D2F;
+    --accent-thermal-tint: #F5EAE4;
+    --accent-sustainability: #4A6B61;
+    --accent-sustainability-hover: #3D5950;
+    --accent-sustainability-tint: #E6EDE9;
+    --backdrop-grid-opacity: 0.12;
   }
 
   .dark {
-    /* Dark Theme Tokens (Default) */
-    --bg-canvas: #0F172A;
-    --bg-card: #1E293B;
-    --bg-card-raised: #334155;
-    --border-subtle: #334155;
-    --border-strong: #475569;
-    --text-primary: #F8FAFC;
-    --text-secondary: #94A3B8;
-    --text-muted: #64748B;
-    --accent-thermal: #F97316;
-    --accent-thermal-hover: #EA580C;
-    --accent-thermal-tint: rgba(249, 115, 22, 0.12);
-    --accent-sustainability: #10B981;
-    --accent-sustainability-tint: rgba(16, 185, 129, 0.12);
+    /* Deep Obsidian & Muted Terracotta/Sage Dark Tokens */
+    --bg-canvas: #121211;
+    --bg-card: #1A1A18;
+    --bg-card-raised: #242421;
+    --border-subtle: #2D2D29;
+    --border-strong: #42423B;
+    --border-hairline: #2D2D29;
+    --text-primary: #F3F2EE;
+    --text-secondary: #A2A097;
+    --text-muted: #73726B;
+    --accent-thermal: #D06F4C;
+    --accent-thermal-hover: #B85D3B;
+    --accent-thermal-tint: rgba(208, 111, 76, 0.15);
+    --accent-sustainability: #5E8578;
+    --accent-sustainability-hover: #4A6B61;
+    --accent-sustainability-tint: rgba(94, 133, 120, 0.15);
+    --backdrop-grid-opacity: 0.08;
   }
 
   * {
@@ -54,6 +58,29 @@
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Fixed architectural contour & fine engineering blueprint grid backdrop */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: 
+      radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0),
+      linear-gradient(to right, currentColor 1px, transparent 1px),
+      linear-gradient(to bottom, currentColor 1px, transparent 1px);
+    background-size: 48px 48px, 96px 96px, 96px 96px;
+    background-position: 0 0, 0 0, 0 0;
+    opacity: var(--backdrop-grid-opacity);
+    mask-image: radial-gradient(ellipse 90% 80% at 50% 20%, black 40%, transparent 95%);
+    -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 20%, black 40%, transparent 95%);
   }
 }
 
@@ -62,20 +89,72 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Accessible focus ring */
-.focus-ring {
-  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-thermal focus-visible:ring-offset-2 focus-visible:ring-offset-canvas;
+/* Editorial Serif Heading Class (Cormorant Garamond) */
+.font-editorial {
+  font-family: 'Cormorant Garamond', Newsreader, Georgia, serif;
 }
 
-/* Micro-label style helper */
+/* Accessible focus ring */
+.focus-ring {
+  @apply focus:outline-none focus-visible:ring-1 focus-visible:ring-thermal focus-visible:ring-offset-1 focus-visible:ring-offset-canvas;
+}
+
+/* Micro-label style helper: Wide-tracked UI kicker */
 .micro-label {
-  @apply font-mono text-[10px] uppercase tracking-wider text-tmuted;
+  @apply font-mono text-[10px] uppercase tracking-[0.14em] text-tmuted;
+}
+
+/* Hairline Swiss-Grid dividers */
+.hairline-divider {
+  border-color: var(--border-subtle);
+}
+
+/* Opposite-Color Hover Transitions */
+.hover-invert-terracotta {
+  transition: all 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hover-invert-terracotta:hover {
+  background-color: var(--accent-sustainability) !important;
+  border-color: var(--accent-sustainability) !important;
+  color: #FFFFFF !important;
+  transform: translateY(-1.5px);
+}
+
+.hover-invert-sage {
+  transition: all 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hover-invert-sage:hover {
+  background-color: var(--accent-thermal) !important;
+  border-color: var(--accent-thermal) !important;
+  color: #FFFFFF !important;
+  transform: translateY(-1.5px);
+}
+
+.hover-editorial-lift {
+  transition: all 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hover-editorial-lift:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: 0 6px 20px -4px rgba(24, 24, 27, 0.08);
+}
+
+/* Staggered Scroll Reveal Animations */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1), transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.reveal-on-scroll.is-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* Custom discreet scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-track {
@@ -83,12 +162,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
-  border-radius: 9999px;
+  background: var(--border-subtle);
+  border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--text-muted);
+  background: var(--border-strong);
 }
 
 /* Fluid flow animation keyframe */
@@ -105,6 +184,23 @@
   animation: fluid-flow 1.5s linear infinite;
 }
 
+/* Ambient keyframe drift for Copilot and decorative accents */
+@keyframes ambient-drift {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.01);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-copilot-drift {
+  animation: ambient-drift 14s ease-in-out infinite;
+}
+
 /* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -115,13 +211,20 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  .reveal-on-scroll {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 /* Printable EPA-style Carbon Certificate */
 @media print {
   body {
     background: #ffffff !important;
-    color: #0f172a !important;
+    color: #18181b !important;
+  }
+  body::before {
+    display: none !important;
   }
   header,
   nav,

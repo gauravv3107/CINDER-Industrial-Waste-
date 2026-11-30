@@ -17,27 +17,27 @@ export function Badge({
 
   const variantClasses = {
     delivering:
-      'bg-emerald-500/15 text-emerald-400 dark:text-emerald-400 border border-emerald-500/25',
+      'bg-sustainability-tint text-sustainability border border-sustainability/30',
     contracting:
-      'bg-orange-500/15 text-orange-400 dark:text-orange-400 border border-orange-500/25',
+      'bg-thermal-tint text-thermal border border-thermal/30',
     review:
-      'bg-slate-500/15 text-slate-400 dark:text-slate-400 border border-slate-500/25',
-    urgent:
-      'bg-orange-500/15 text-orange-400 border border-orange-500/30',
-    bestfit:
-      'bg-thermal text-white font-semibold shadow-sm',
-    thermal:
-      'bg-thermal/15 text-thermal border border-thermal/30',
-    sustainability:
-      'bg-emerald-500/15 text-emerald-500 border border-emerald-500/25',
-    neutral:
       'bg-card-raised text-tsecondary border border-border-subtle',
-  }[variant] || 'bg-card-raised text-tsecondary border border-border-subtle';
+    urgent:
+      'bg-thermal-tint text-thermal border border-thermal/40',
+    bestfit:
+      'bg-thermal text-white font-semibold shadow-sm border border-thermal',
+    thermal:
+      'bg-thermal-tint text-thermal border border-thermal/30',
+    sustainability:
+      'bg-sustainability-tint text-sustainability border border-sustainability/30',
+    neutral:
+      'bg-card text-tsecondary border border-border-subtle',
+  }[variant] || 'bg-card text-tsecondary border border-border-subtle';
 
   return (
     <span
       className={clsx(
-        'inline-flex items-center gap-1.5 rounded-full select-none shrink-0',
+        'inline-flex items-center gap-1.5 rounded-pill select-none shrink-0 tracking-[0.02em]',
         sizeClasses,
         variantClasses,
         className

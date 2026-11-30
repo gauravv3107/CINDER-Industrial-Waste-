@@ -257,22 +257,24 @@ export function Marketplace() {
       </div>
 
       {/* Hero Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-        <div>
-          <h1 className="text-2xl sm:text-3xl lg:text-[32px] font-medium text-tprimary tracking-tight font-sans">
-            Built for more than one lifecycle.
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-2">
+        <div className="space-y-2 max-w-2xl">
+          <span className="micro-label">CIRCULAR COMPUTE EXCHANGE · LIFECYCLE EXTENSION</span>
+          <h1 className="font-editorial text-3xl sm:text-4xl lg:text-5xl font-normal text-tprimary tracking-[-0.01em] leading-[1.12]">
+            A market for what's next.
           </h1>
-          <p className="text-sm text-tsecondary mt-1">
-            Enterprise-grade GPUs, servers and cooling systems. Tested, traceable and ready for their next deployment.
+          <p className="text-xs sm:text-sm text-tsecondary leading-relaxed">
+            Enterprise-grade accelerator lots, liquid CDU infrastructure, and tested compute modules traceable to verified data center decommissioning audits.
           </p>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0 w-full sm:w-auto">
           <Button
             variant="secondary"
             size="md"
             onClick={() => setIsBidsDrawerOpen(true)}
             icon={Gavel}
+            className="w-full sm:w-auto justify-center"
           >
             My bids · {myBids.length}
           </Button>
@@ -286,6 +288,7 @@ export function Marketplace() {
               setIsListModalOpen(true);
             }}
             icon={PlusCircle}
+            className="w-full sm:w-auto justify-center"
           >
             List equipment
           </Button>
@@ -293,10 +296,10 @@ export function Marketplace() {
       </div>
 
       {/* Trust Strip */}
-      <div className="p-3.5 rounded-card bg-card border border-border-subtle flex flex-wrap items-center justify-between gap-4 text-xs">
-        <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-tsecondary">
+      <div className="p-3.5 rounded-[3px] bg-card border border-stone-hairline flex flex-wrap items-center justify-between gap-4 text-xs shadow-soft">
+        <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-tsecondary font-mono text-[11px]">
           <span className="flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4 text-emerald-500" />
+            <ShieldCheck className="w-4 h-4 text-sustainability" />
             <span>Verified enterprise sellers</span>
           </span>
           <span className="hidden sm:inline text-border-strong">·</span>

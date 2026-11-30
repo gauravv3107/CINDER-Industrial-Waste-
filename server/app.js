@@ -19,6 +19,7 @@ import aiRoutes from './routes/ai.js';
 
 import { sanitizeRequest } from './middleware/validate.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
+import { getGeminiStatus } from './services/geminiService.js';
 
 const app = express();
 
@@ -83,11 +84,14 @@ app.use('/api', generalLimiter);
 
 // Health Check
 app.get('/api/health', (_req, res) => {
+  const aiStatus = getGeminiStatus();
   res.status(200).json({
     status: 'ok',
     service: 'cinder-api',
     db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
-    aiConfigured: Boolean((process.env.GEMINI_API_KEY || '').trim()),
+    aiConfigured: aiStatus.configured,
+    aiModel: aiStatus.model,
+    aiSdk: aiStatus.sdkPackage,
     timestamp: new Date().toISOString(),
   });
 });

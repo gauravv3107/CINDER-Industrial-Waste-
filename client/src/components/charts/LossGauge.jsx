@@ -28,13 +28,13 @@ export function LossGauge({
   const totalSegments = 24;
   const activeSegments = Math.round((cappedLoss / 30) * totalSegments);
 
-  // Color mapping based on loss severity
+  // Color mapping based on loss severity (Muted Slate-Sage #4A6B61 -> Muted Terracotta #B85D3B)
   const activeBarColor =
     lossPct <= 10.0
-      ? 'bg-thermal'
+      ? 'bg-sustainability'
       : lossPct <= 15.0
-      ? 'bg-amber-500'
-      : 'bg-rose-500';
+      ? 'bg-thermal'
+      : 'bg-rose-600';
 
   if (variant === 'radial') {
     const size = 96;
@@ -45,7 +45,7 @@ export function LossGauge({
     const strokeDashoffset = circumference - progress * circumference;
 
     const strokeColor =
-      lossPct <= 10.0 ? '#f97316' : lossPct <= 15.0 ? '#f59e0b' : '#ef4444';
+      lossPct <= 10.0 ? '#4A6B61' : lossPct <= 15.0 ? '#B85D3B' : '#B23A3A';
 
     return (
       <div className={clsx('flex flex-col items-center select-none', className)}>
