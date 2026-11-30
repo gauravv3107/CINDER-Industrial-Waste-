@@ -20,11 +20,18 @@ export async function connectDB(uriOverride) {
   const configuredUri = (uriOverride ?? process.env.MONGODB_URI ?? '').trim();
 
   if (configuredUri) {
-    await mongoose.connect(configuredUri, {
-      serverSelectionTimeoutMS: 8000,
-    });
-    usingMemoryDb = false;
-    return mongoose.connection;
+    try {
+      await mongoose.connect(configuredUri, {
+        serverSelectionTimeoutMS: 5000,
+      });
+      usingMemoryDb = false;
+      return mongoose.connection;
+    } catch (err) {
+      if (process.env.NODE_ENV === 'production') {
+        throw err;
+      }
+      console.warn(`[DB] Atlas connection failed (${err.message}). Falling back to local mongodb-memory-server for local dev.`);
+    }
   }
 
   if (process.env.NODE_ENV === 'production') {

@@ -13,9 +13,7 @@ const PORT = Number(process.env.PORT) || 5001;
 async function start() {
   try {
     await connectDB();
-    if (isUsingMemoryDb()) {
-      await seedDatabase({ reset: false, silent: false });
-    }
+    await seedDatabase({ reset: false, silent: false });
 
     app.listen(PORT, () => {
       console.log(`[CINDER API] Listening on http://localhost:${PORT} (CORS: ${process.env.CLIENT_ORIGIN || 'http://localhost:5173'})`);

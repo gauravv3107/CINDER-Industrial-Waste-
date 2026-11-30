@@ -1,7 +1,7 @@
 /**
  * @module GeminiService
  * @author Developer 3 (AI, Security & DevOps Engineer)
- * @description Server-side Google Gemini integration with 10-second timeout and automatic deterministic fallback.
+ * @description Server-side Google Gemini integration with bounded retries and automatic deterministic fallback.
  */
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import {
@@ -11,32 +11,112 @@ import {
 } from './fallbackEngine.js';
 
 const AI_TIMEOUT_MS = 10000;
+const AI_MAX_ATTEMPTS = 3;
+const AI_RETRY_BASE_DELAY_MS = 1000;
+const AI_RETRY_MAX_DELAY_MS = 4000;
+const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+
+const RETRYABLE_HTTP_STATUSES = new Set([408, 500, 502, 503, 504]);
+const RETRYABLE_NETWORK_CODES = new Set([
+  'ECONNRESET',
+  'ETIMEDOUT',
+  'EAI_AGAIN',
+  'ECONNREFUSED',
+  'ENETUNREACH',
+  'UND_ERR_CONNECT_TIMEOUT',
+  'UND_ERR_HEADERS_TIMEOUT',
+]);
 
 function getModelInstance() {
   const apiKey = (process.env.GEMINI_API_KEY || '').trim();
   if (!apiKey) return null;
 
-  const modelName = (process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
+  const modelName = (process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL).trim();
   const genAI = new GoogleGenerativeAI(apiKey);
   return genAI.getGenerativeModel({ model: modelName });
 }
 
-async function generateWithTimeout(model, prompt) {
-  let timeoutId;
-  const timeoutPromise = new Promise((_, reject) => {
-    timeoutId = setTimeout(() => {
-      reject(new Error('Gemini request timed out after 10 seconds'));
-    }, AI_TIMEOUT_MS);
-  });
+function getHttpStatus(error) {
+  if (Number.isInteger(error?.status)) return error.status;
+  if (Number.isInteger(error?.statusCode)) return error.statusCode;
 
-  try {
-    const result = await Promise.race([model.generateContent(prompt), timeoutPromise]);
-    const text = result?.response?.text?.();
-    if (!text) throw new Error('Empty Gemini response');
-    return text.trim();
-  } finally {
-    clearTimeout(timeoutId);
+  // The Google SDK includes HTTP status in messages such as: "[503 ] ...".
+  const match = String(error?.message || '').match(/\[(\d{3})(?:\s|\])/);
+  return match ? Number(match[1]) : null;
+}
+
+function isRetryableError(error) {
+  const status = getHttpStatus(error);
+  const message = String(error?.message || '').toLowerCase();
+  const code = error?.code || error?.cause?.code;
+
+  if (RETRYABLE_HTTP_STATUSES.has(status)) return true;
+
+  if (status === 429) {
+    // Retry rate limiting, but do not waste attempts on exhausted billing/quota.
+    const isHardQuotaFailure =
+      /quota|billing|daily limit|monthly limit|exceeded your current quota|limit:\s*0/.test(message) &&
+      !/rate.?limit|too many requests|temporarily/.test(message);
+    return !isHardQuotaFailure;
   }
+
+  if (RETRYABLE_NETWORK_CODES.has(code)) return true;
+  if (
+    error?.name === 'AbortError' ||
+    error?.name === 'GoogleGenerativeAIAbortError' ||
+    /aborted|timed? ?out|timeout|empty gemini response|fetch failed|network error/i.test(message)
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+function getRetryDelayMs(failedAttempt) {
+  const exponentialDelay = Math.min(
+    AI_RETRY_BASE_DELAY_MS * 2 ** (failedAttempt - 1),
+    AI_RETRY_MAX_DELAY_MS,
+  );
+  // Small jitter prevents many clients from retrying at the exact same moment.
+  return exponentialDelay + Math.floor(Math.random() * 251);
+}
+
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function generateWithTimeout(model, prompt, operation = 'AI request') {
+  let lastError;
+
+  for (let attempt = 1; attempt <= AI_MAX_ATTEMPTS; attempt += 1) {
+    try {
+      // The SDK's request timeout aborts the HTTP request instead of merely
+      // abandoning a Promise.race while the underlying request keeps running.
+      const result = await model.generateContent(prompt, { timeout: AI_TIMEOUT_MS });
+      const text = result?.response?.text?.();
+      if (!text) throw new Error('Empty Gemini response');
+      return text.trim();
+    } catch (error) {
+      lastError = error;
+
+      if (attempt === AI_MAX_ATTEMPTS || !isRetryableError(error)) {
+        throw error;
+      }
+
+      const delayMs = getRetryDelayMs(attempt);
+      const status = getHttpStatus(error);
+      const statusLabel = status ? ` (HTTP ${status})` : '';
+
+      console.warn(
+        `[Gemini Retry - ${operation}] Attempt ${attempt}/${AI_MAX_ATTEMPTS} failed${statusLabel}: ${error.message}. Retrying in ${delayMs}ms.`,
+      );
+
+      await wait(delayMs);
+    }
+  }
+
+  // Defensive guard: the loop always returns or throws before reaching here.
+  throw lastError || new Error('Gemini request failed without an error');
 }
 
 export async function generateMatchRationaleAI(payload) {
@@ -55,11 +135,11 @@ export async function generateMatchRationaleAI(payload) {
       'Mention the delta-T compatibility, pipe loss threshold, and operational fit. Plain text only, no markdown headings.',
     ].join('\n');
 
-    const text = await generateWithTimeout(model, prompt);
+    const text = await generateWithTimeout(model, prompt, 'Rationale');
     return {
       ...baseline,
       rationale: text,
-      modelVer: `${process.env.GEMINI_MODEL || 'gemini-2.5-flash'} · LIVE`,
+      modelVer: `${(process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL).trim()} · LIVE`,
       source: 'gemini',
     };
   } catch (err) {
@@ -83,7 +163,7 @@ export async function analyzeJobCompatibilityAI(payload) {
       payload.resumeText.slice(0, 4000),
     ].join('\n');
 
-    const raw = await generateWithTimeout(model, prompt);
+    const raw = await generateWithTimeout(model, prompt, 'JobCompat');
     const cleaned = raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
     const parsed = JSON.parse(cleaned);
     if (!Array.isArray(parsed.extractedSkills) || parsed.extractedSkills.length === 0) {
@@ -130,7 +210,7 @@ export async function askCopilotAI({ message, history = [], context = {} }) {
       .filter(Boolean)
       .join('\n\n');
 
-    const text = await generateWithTimeout(model, prompt);
+    const text = await generateWithTimeout(model, prompt, 'Copilot');
     return {
       reply: text,
       suggestedPrompts: baseline.suggestedPrompts,
