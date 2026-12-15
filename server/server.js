@@ -4,7 +4,7 @@
  * @description Loads environment variables, connects MongoDB, auto-seeds ephemeral local DB if empty, and starts HTTP server.
  */
 import './config/env.js';
-import app from './app.js';
+import app, { getAllowedOrigins } from './app.js';
 import { connectDB } from './config/db.js';
 import { seedDatabase } from './seed.js';
 import { getGeminiStatus } from './services/geminiService.js';
@@ -19,8 +19,8 @@ async function start() {
     const aiStatus = getGeminiStatus();
     app.listen(PORT, () => {
       console.log(
-        `[CINDER API] Listening on http://localhost:${PORT} ` +
-        `(CORS: ${process.env.CLIENT_ORIGIN || 'http://localhost:5173'} | ` +
+        `[CINDER API] Listening on port ${PORT} ` +
+        `(CORS: ${getAllowedOrigins().join(', ')} | ` +
         `AI: ${aiStatus.configured ? `${aiStatus.model} via ${aiStatus.sdkPackage}` : 'fallback-only (no API key)'})`
       );
     });

@@ -5,6 +5,7 @@
  */
 import jwt from 'jsonwebtoken';
 import { User } from '../models/User.js';
+import { getJwtSecret } from '../config/jwt.js';
 
 export async function protect(req, res, next) {
   try {
@@ -18,7 +19,7 @@ export async function protect(req, res, next) {
       return res.status(401).json({ message: 'Authentication required. Empty token.' });
     }
 
-    const secret = process.env.JWT_SECRET || 'cinder-dev-local-jwt-secret-change-in-production-2026';
+    const secret = getJwtSecret();
     const decoded = jwt.verify(token, secret);
 
     const user = await User.findById(decoded.sub);
@@ -42,7 +43,7 @@ export async function optionalAuth(req, _res, next) {
     const token = authHeader.slice(7).trim();
     if (!token) return next();
 
-    const secret = process.env.JWT_SECRET || 'cinder-dev-local-jwt-secret-change-in-production-2026';
+    const secret = getJwtSecret();
     const decoded = jwt.verify(token, secret);
     const user = await User.findById(decoded.sub);
     if (user) {

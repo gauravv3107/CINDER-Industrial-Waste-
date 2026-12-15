@@ -6,9 +6,10 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { User } from '../models/User.js';
+import { getJwtSecret } from '../config/jwt.js';
 
 function signToken(user) {
-  const secret = process.env.JWT_SECRET || 'cinder-dev-local-jwt-secret-change-in-production-2026';
+  const secret = getJwtSecret();
   const expiresIn = process.env.JWT_EXPIRES_IN || '7d';
   return jwt.sign({ sub: user._id.toString(), role: user.role }, secret, { expiresIn });
 }

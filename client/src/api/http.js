@@ -4,7 +4,17 @@
  * @description Fetch wrapper attaching JWT Bearer tokens, normalizing API errors, and triggering login on 401.
  */
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001/api').replace(/\/+$/, '');
+function resolveApiBaseUrl() {
+  const configured = (
+    import.meta.env.VITE_API_URL ||
+    import.meta.env.VITE_API_BASE_URL ||
+    'http://localhost:5000'
+  ).trim().replace(/\/+$/, '');
+
+  return configured.endsWith('/api') ? configured : `${configured}/api`;
+}
+
+const API_BASE_URL = resolveApiBaseUrl();
 export const MOCK_FALLBACK_ENABLED = String(import.meta.env.VITE_ENABLE_MOCK_FALLBACK ?? 'true') === 'true';
 
 let onUnauthorizedHandler = null;
