@@ -32,6 +32,7 @@ import {
   Package,
   Pencil,
   Trash2,
+  ChevronDown,
 } from 'lucide-react';
 import clsx from 'clsx';
 
@@ -42,6 +43,7 @@ function HardwareCard({
   onBookmarkToggle,
   isBookmarked,
   canModify,
+  canBid,
   onEditClick,
   onDeleteClick,
 }) {
@@ -158,15 +160,21 @@ function HardwareCard({
         </div>
 
         <div className="flex items-center gap-2">
-          <Button
-            variant="primary"
-            size="sm"
-            className="flex-1 justify-center"
-            onClick={() => onBidClick(listing)}
-            icon={Gavel}
-          >
-            Place bid
-          </Button>
+          {canBid ? (
+            <Button
+              variant="primary"
+              size="sm"
+              className="flex-1 justify-center"
+              onClick={() => onBidClick(listing)}
+              icon={Gavel}
+            >
+              Place bid
+            </Button>
+          ) : (
+            <span className="flex-1 text-[11px] font-mono text-tmuted">
+              Bidding open to Industrial Buyers
+            </span>
+          )}
           {canModify && (
             <>
               <button
@@ -247,75 +255,48 @@ export function Marketplace() {
 
   return (
     <div className="space-y-6 md:space-y-8 animate-in fade-in duration-150">
-      {/* Breadcrumb Header */}
-      <div className="flex items-center justify-between border-b border-border-subtle pb-3">
-        <div className="flex items-center gap-2 font-mono text-[10px] text-tmuted tracking-widest uppercase">
-          <span className="text-tsecondary font-semibold">MARKETPLACE</span>
-          <span>/</span>
-          <span>CIRCULAR HARDWARE</span>
-        </div>
-      </div>
-
       {/* Hero Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-2">
-        <div className="space-y-2 max-w-2xl">
+        <div className="group space-y-2 max-w-2xl cursor-default" tabIndex={0}>
           <span className="micro-label">CIRCULAR COMPUTE EXCHANGE · LIFECYCLE EXTENSION</span>
-          <h1 className="font-editorial text-3xl sm:text-4xl lg:text-5xl font-normal text-tprimary tracking-[-0.01em] leading-[1.12]">
+          <h1 className="font-editorial text-3xl sm:text-4xl font-normal text-tprimary tracking-[-0.01em] leading-[1.12]">
             A market for what's next.
           </h1>
-          <p className="text-xs sm:text-sm text-tsecondary leading-relaxed">
-            Enterprise-grade accelerator lots, liquid CDU infrastructure, and tested compute modules traceable to verified data center decommissioning audits.
-          </p>
+          <div className="grid grid-rows-[0fr] group-hover:grid-rows-[1fr] group-focus-within:grid-rows-[1fr] transition-[grid-template-rows] duration-300 ease-out delay-1000 group-hover:delay-0 group-focus-within:delay-0">
+            <p className="overflow-hidden text-xs sm:text-sm text-tsecondary leading-relaxed opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300 ease-out delay-1000 group-hover:delay-0 group-focus-within:delay-0">
+              Enterprise-grade accelerator lots, liquid CDU infrastructure, and tested compute modules traceable to verified data center decommissioning audits.
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0 w-full sm:w-auto">
-          <Button
-            variant="secondary"
-            size="md"
-            onClick={() => setIsBidsDrawerOpen(true)}
-            icon={Gavel}
-            className="w-full sm:w-auto justify-center"
-          >
-            My bids · {myBids.length}
-          </Button>
+          {(!user || user.role === 'buyer') && (
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={() => setIsBidsDrawerOpen(true)}
+              icon={Gavel}
+              className="w-full sm:w-auto justify-center"
+            >
+              My bids · {myBids.length}
+            </Button>
+          )}
 
-          <Button
-            variant="primary"
-            size="md"
-            onClick={() => {
-              if (!requireAuth(['operator'])) return;
-              setEditingListing(null);
-              setIsListModalOpen(true);
-            }}
-            icon={PlusCircle}
-            className="w-full sm:w-auto justify-center"
-          >
-            List equipment
-          </Button>
-        </div>
-      </div>
-
-      {/* Trust Strip */}
-      <div className="p-3.5 rounded-[3px] bg-card border border-stone-hairline flex flex-wrap items-center justify-between gap-4 text-xs shadow-soft">
-        <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-tsecondary font-mono text-[11px]">
-          <span className="flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4 text-sustainability" />
-            <span>Verified enterprise sellers</span>
-          </span>
-          <span className="hidden sm:inline text-border-strong">·</span>
-          <span className="flex items-center gap-1.5">
-            <FileCheck className="w-4 h-4 text-thermal" />
-            <span>Independent test reports</span>
-          </span>
-          <span className="hidden sm:inline text-border-strong">·</span>
-          <span className="flex items-center gap-1.5">
-            <Package className="w-4 h-4 text-sky-400" />
-            <span>Insured logistics available</span>
-          </span>
-        </div>
-
-        <div className="font-mono text-emerald-500 font-semibold text-[11px]">
-          $284.6k saved across your network
+          {user?.role === 'operator' && (
+            <Button
+              variant="primary"
+              size="md"
+              onClick={() => {
+                if (!requireAuth(['operator'])) return;
+                setEditingListing(null);
+                setIsListModalOpen(true);
+              }}
+              icon={PlusCircle}
+              className="w-full sm:w-auto justify-center"
+            >
+              List equipment
+            </Button>
+          )}
         </div>
       </div>
 
@@ -496,6 +477,7 @@ export function Marketplace() {
               <HardwareCard
                 key={listing.id}
                 listing={listing}
+                canBid={!user || user.role === 'buyer'}
                 onBidClick={(l) => setSelectedListingForBid(l)}
                 onBookmarkToggle={toggleBookmark}
                 isBookmarked={isBookmarked(listing.id)}

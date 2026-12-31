@@ -74,3 +74,16 @@ export async function parseResumeFile({ fileName, resumeText, currentSkills = []
 export async function submitJobApplication(jobId, applicationData = {}) {
   return http.post(`/jobs/${encodeURIComponent(jobId)}/apply`, applicationData);
 }
+
+export async function createJobPosting(payload) {
+  return http.post('/jobs', payload);
+}
+
+export async function getJobApplications(jobCode) {
+  const qs = jobCode ? `?jobCode=${encodeURIComponent(jobCode)}` : '';
+  return http.get(`/jobs/applications${qs}`);
+}
+
+export async function reviewJobApplication(appId, status) {
+  return http.patch(`/jobs/applications/${encodeURIComponent(appId)}`, { status });
+}

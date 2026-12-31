@@ -5,6 +5,7 @@
  */
 import mongoose from 'mongoose';
 import { Exchange } from '../models/Exchange.js';
+import { ConnectionRequest } from '../models/ConnectionRequest.js';
 import { resolveSiteOrigin, resolveCityPoint, haversineKm } from '../services/geoService.js';
 import { scoreFacility } from '../services/fallbackEngine.js';
 
@@ -289,13 +290,72 @@ export async function requestExchangeIntro(req, res, next) {
       return res.status(404).json({ message: 'Thermal exchange facility not found.' });
     }
 
+    const existing = await ConnectionRequest.findOne({
+      exchange: doc._id,
+      requester: req.user._id,
+      status: 'pending',
+    });
+    if (existing) {
+      return res.status(400).json({
+        message: `You already have a pending heat connection request for ${doc.name}.`,
+        request: existing,
+      });
+    }
+
+    const request = await ConnectionRequest.create({
+      exchange: doc._id,
+      exchangeSlug: doc.slugId || doc._id.toString(),
+      exchangeName: doc.name,
+      requester: req.user._id,
+      requesterName: req.user.name,
+      requesterEmail: req.user.email,
+      sourceSiteCode: req.body?.sourceSiteCode || doc.sourceSiteCode || 'ASH-01',
+      note: req.body?.note || '',
+    });
+
     doc.introRequestsCount = (doc.introRequestsCount || 0) + 1;
     await doc.save();
 
-    return res.status(200).json({
-      message: `Introduction request transmitted to ${doc.name}`,
+    return res.status(201).json({
+      message: `Heat connection request submitted for ${doc.name}`,
       introRequestsCount: doc.introRequestsCount,
+      request,
     });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function listConnectionRequests(req, res, next) {
+  try {
+    const filter = req.user.role === 'operator' ? {} : { requester: req.user._id };
+    const requests = await ConnectionRequest.find(filter)
+      .populate('exchange', 'slugId name city heatDemandMW inletC offtakeRatePerMWh')
+      .sort({ createdAt: -1 });
+    return res.status(200).json({ requests });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function reviewConnectionRequest(req, res, next) {
+  try {
+    const { status } = req.body;
+    const request = await ConnectionRequest.findByIdAndUpdate(
+      req.params.reqId,
+      {
+        status,
+        reviewedBy: req.user._id,
+        reviewedAt: new Date(),
+      },
+      { new: true }
+    ).populate('exchange', 'slugId name city heatDemandMW inletC offtakeRatePerMWh');
+
+    if (!request) {
+      return res.status(404).json({ message: 'Connection request not found.' });
+    }
+
+    return res.status(200).json({ request });
   } catch (err) {
     return next(err);
   }

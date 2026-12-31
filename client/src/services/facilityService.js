@@ -87,6 +87,14 @@ export async function deleteExchange(id) {
   return http.delete(`/exchanges/${encodeURIComponent(id)}`);
 }
 
-export async function requestExchangeIntro(id) {
-  return http.post(`/exchanges/${encodeURIComponent(id)}/intro`, {});
+export async function requestExchangeIntro(id, payload = {}) {
+  return http.post(`/exchanges/${encodeURIComponent(id)}/intro`, payload);
+}
+
+export async function getConnectionRequests() {
+  return http.get('/exchanges/requests');
+}
+
+export async function reviewConnectionRequest(reqId, status) {
+  return http.patch(`/exchanges/requests/${encodeURIComponent(reqId)}`, { status });
 }

@@ -8,6 +8,7 @@ import { Input } from '../components/ui/Input';
 import { Skeleton } from '../components/ui/Skeleton';
 import { ContractModal } from '../components/modals/ContractModal';
 import { useJobs, JOB_CATEGORIES } from '../context/JobsContext';
+import { useAuth } from '../context/AuthContext';
 import { validateResumeForm } from '../utils/validation';
 import {
   Bookmark,
@@ -20,7 +21,11 @@ import {
   LayoutGrid,
   Check,
   ChevronRight,
+  ChevronDown,
   ShieldCheck,
+  PlusCircle,
+  Users,
+  XCircle,
 } from 'lucide-react';
 import clsx from 'clsx';
 
@@ -44,10 +49,17 @@ export function Jobs() {
     isUpdatingResume,
     lastAiSource,
     triggerResumeUpdate,
+    applications,
+    isLoadingApplications,
+    loadApplications,
+    postJob,
+    reviewApplication,
     savedJobs,
     toggleSaveJob,
     isJobSaved,
   } = useJobs();
+  const { user } = useAuth();
+  const isOperator = user?.role === 'operator';
 
   // Older or persisted profiles may not include topTravelSkills.
   const topTravelSkills = Array.isArray(userProfile?.topTravelSkills)
@@ -67,6 +79,22 @@ export function Jobs() {
   const resumeTextId = useId();
   const resumeErrId = useId();
   const [isSavedDrawerOpen, setIsSavedDrawerOpen] = useState(false);
+  const [isPostJobOpen, setIsPostJobOpen] = useState(false);
+  const [isReviewAppsOpen, setIsReviewAppsOpen] = useState(false);
+  const [isPostingJob, setIsPostingJob] = useState(false);
+  const [jobForm, setJobForm] = useState({
+    title: '',
+    company: user?.company || 'NovaCompute Data Centers',
+    city: 'Ashburn, VA',
+    category: 'HVAC',
+    contractType: 'Contract',
+    rateMin: '65',
+    rateMax: '85',
+    requiredSkills: 'EPA 608 Universal, Hydronic systems',
+    description: '',
+    urgent: false,
+  });
+  const [jobFormError, setJobFormError] = useState('');
   const [isSkillsModalOpen, setIsSkillsModalOpen] = useState(false);
 
   const handleResumeSubmit = async (e) => {
@@ -88,37 +116,56 @@ export function Jobs() {
 
   return (
     <div className="space-y-6 md:space-y-8 animate-in fade-in duration-150">
-      {/* Breadcrumb Header */}
-      <div className="flex items-center justify-between border-b border-border-subtle pb-3">
-        <div className="flex items-center gap-2 font-mono text-[10px] text-tmuted tracking-widest uppercase">
-          <span className="text-tsecondary font-semibold">MARKETPLACE</span>
-          <span>/</span>
-          <span>GREEN INFRASTRUCTURE JOBS</span>
-        </div>
-      </div>
-
       {/* Hero Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-2">
-        <div className="space-y-2 max-w-2xl">
+        <div className="group space-y-2 max-w-2xl cursor-default" tabIndex={0}>
           <span className="micro-label">SPECIALIZED TECHNICAL DISPATCH · WORKFORCE DEVELOPMENT</span>
-          <h1 className="font-editorial text-3xl sm:text-4xl lg:text-5xl font-normal text-tprimary tracking-[-0.01em] leading-[1.12]">
+          <h1 className="font-editorial text-3xl sm:text-4xl font-normal text-tprimary tracking-[-0.01em] leading-[1.12]">
             More life. Less footprint.
           </h1>
-          <p className="text-xs sm:text-sm text-tsecondary leading-relaxed">
-            The certified technicians behind circular infrastructure. Commissioning direct-to-chip manifolds, EPA 608 hydronics, and BMS control networks across Northern Virginia.
-          </p>
+          <div className="grid grid-rows-[0fr] group-hover:grid-rows-[1fr] group-focus-within:grid-rows-[1fr] transition-[grid-template-rows] duration-300 ease-out delay-1000 group-hover:delay-0 group-focus-within:delay-0">
+            <p className="overflow-hidden text-xs sm:text-sm text-tsecondary leading-relaxed opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300 ease-out delay-1000 group-hover:delay-0 group-focus-within:delay-0">
+              The certified technicians behind circular infrastructure. Commissioning direct-to-chip manifolds, EPA 608 hydronics, and BMS control networks across Northern Virginia.
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0 w-full sm:w-auto">
-          <Button
-            variant="secondary"
-            size="md"
-            onClick={() => setIsSavedDrawerOpen(true)}
-            icon={Bookmark}
-            className="w-full sm:w-auto justify-center"
-          >
-            Saved jobs · {savedJobs.length}
-          </Button>
+          {isOperator ? (
+            <>
+              <Button
+                variant="secondary"
+                size="md"
+                onClick={() => {
+                  loadApplications();
+                  setIsReviewAppsOpen(true);
+                }}
+                icon={Users}
+                className="w-full sm:w-auto justify-center"
+              >
+                Review applications
+              </Button>
+              <Button
+                variant="primary"
+                size="md"
+                onClick={() => setIsPostJobOpen(true)}
+                icon={PlusCircle}
+                className="w-full sm:w-auto justify-center"
+              >
+                Post job contract
+              </Button>
+            </>
+          ) : (
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={() => setIsSavedDrawerOpen(true)}
+              icon={Bookmark}
+              className="w-full sm:w-auto justify-center"
+            >
+              Saved jobs · {savedJobs.length}
+            </Button>
+          )}
         </div>
       </div>
 
@@ -316,50 +363,45 @@ export function Jobs() {
                         </div>
                       </div>
                     </div>
-
-                    {/* Rate & Terms Row */}
-                    <div className="flex items-baseline gap-3 text-xs font-mono pt-1">
-                      <span className="text-base font-bold text-emerald-500">
-                        ${contract.rateMin}–${contract.rateMax} /hr
-                      </span>
-                      <span className="text-tmuted">
-                        {contract.durationWeeks} weeks · {contract.hoursPerWeek} h/wk ({contract.contractType})
-                      </span>
-                    </div>
-
-                    {/* Skill Chips */}
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {contract.requiredSkills.map((skill, idx) => (
-                        <span
-                          key={idx}
-                          className="font-mono text-[10px] px-2 py-0.5 rounded bg-card-raised border border-border-subtle text-tsecondary"
-                        >
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
-
-                    {/* Match statement line */}
-                    <div className="flex items-center gap-1.5 text-xs pt-1">
-                      {contract.matchPct >= 90 ? (
-                        <>
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                          <span className="text-emerald-500 font-medium">All required skills matched</span>
-                        </>
-                      ) : (
-                        <>
-                          <AlertCircle className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                          <span className="text-amber-500 font-medium">{contract.skillNotice}</span>
-                        </>
-                      )}
-                    </div>
                   </div>
 
                   {/* Card Bottom CTA */}
-                  <div className="pt-4 mt-4 border-t border-border-subtle flex items-center justify-between">
-                    <span className="font-mono text-[10px] text-tmuted">
-                      {contract.category}
-                    </span>
+                  <div className="pt-3 mt-3 border-t border-border-subtle flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-[10px] text-tmuted">
+                        {contract.category}
+                      </span>
+                      {contract.hasApplied && (
+                        <Badge
+                          variant={
+                            contract.applicationStatus === 'accepted'
+                              ? 'success'
+                              : contract.applicationStatus === 'rejected'
+                              ? 'urgent'
+                              : 'thermal'
+                          }
+                          size="xs"
+                        >
+                          {contract.applicationStatus === 'accepted'
+                            ? 'Accepted'
+                            : contract.applicationStatus === 'rejected'
+                            ? 'Rejected'
+                            : 'Applied'}
+                        </Badge>
+                      )}
+                      {isOperator && contract.applicationsCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            loadApplications(contract.jobCode || contract.id);
+                            setIsReviewAppsOpen(true);
+                          }}
+                          className="font-mono text-[10px] px-2 py-0.5 rounded bg-thermal-tint text-thermal border border-thermal/30 hover:opacity-80"
+                        >
+                          {contract.applicationsCount} applicant{contract.applicationsCount > 1 ? 's' : ''}
+                        </button>
+                      )}
+                    </div>
 
                     <Button
                       variant="secondary"
@@ -533,6 +575,223 @@ export function Jobs() {
         onClose={() => setSelectedContractForModal(null)}
         contract={selectedContractForModal}
       />
+
+      {/* Operator: Post Job Contract Modal */}
+      <Modal
+        isOpen={isPostJobOpen}
+        onClose={() => setIsPostJobOpen(false)}
+        title="Post Green Infrastructure Contract"
+        subtitle="Publish a commissioning or hydronic contract for certified technicians"
+        size="md"
+        ariaLabel="Post Job Contract Modal"
+      >
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setJobFormError('');
+            if (!jobForm.title.trim() || jobForm.description.trim().length < 10) {
+              setJobFormError('Please provide a title and description (min 10 characters).');
+              return;
+            }
+            setIsPostingJob(true);
+            try {
+              await postJob({
+                ...jobForm,
+                rateMin: Number(jobForm.rateMin) || 60,
+                rateMax: Number(jobForm.rateMax) || 85,
+              });
+              setIsPostJobOpen(false);
+              setJobForm((prev) => ({ ...prev, title: '', description: '' }));
+            } catch (err) {
+              setJobFormError(err.message || 'Could not post job contract.');
+            } finally {
+              setIsPostingJob(false);
+            }
+          }}
+          className="space-y-3.5 text-xs"
+        >
+          <Input
+            label="Contract Title"
+            placeholder="e.g., Direct-to-Chip CDU Commissioning Lead"
+            value={jobForm.title}
+            onChange={(e) => setJobForm((p) => ({ ...p, title: e.target.value }))}
+            required
+          />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Input
+              label="Facility / Company"
+              value={jobForm.company}
+              onChange={(e) => setJobForm((p) => ({ ...p, company: e.target.value }))}
+              required
+            />
+            <Input
+              label="City / Location"
+              value={jobForm.city}
+              onChange={(e) => setJobForm((p) => ({ ...p, city: e.target.value }))}
+              required
+            />
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label className="text-xs font-medium text-tsecondary block mb-1">Category</label>
+              <select
+                value={jobForm.category}
+                onChange={(e) => setJobForm((p) => ({ ...p, category: e.target.value }))}
+                className="w-full bg-card border border-border-subtle rounded-element px-2.5 py-2 text-xs text-tprimary"
+              >
+                {JOB_CATEGORIES.filter((c) => c !== 'All contracts').map((cat) => (
+                  <option key={cat} value={cat}>{cat}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="text-xs font-medium text-tsecondary block mb-1">Type</label>
+              <select
+                value={jobForm.contractType}
+                onChange={(e) => setJobForm((p) => ({ ...p, contractType: e.target.value }))}
+                className="w-full bg-card border border-border-subtle rounded-element px-2.5 py-2 text-xs text-tprimary"
+              >
+                <option value="Contract">Contract</option>
+                <option value="Full-time">Full-time</option>
+              </select>
+            </div>
+            <Input
+              label="Min $/hr"
+              type="number"
+              value={jobForm.rateMin}
+              onChange={(e) => setJobForm((p) => ({ ...p, rateMin: e.target.value }))}
+            />
+            <Input
+              label="Max $/hr"
+              type="number"
+              value={jobForm.rateMax}
+              onChange={(e) => setJobForm((p) => ({ ...p, rateMax: e.target.value }))}
+            />
+          </div>
+          <Input
+            label="Required Skills (comma-separated)"
+            value={jobForm.requiredSkills}
+            onChange={(e) => setJobForm((p) => ({ ...p, requiredSkills: e.target.value }))}
+          />
+          <div>
+            <label className="text-xs font-medium text-tsecondary block mb-1">Scope & Description</label>
+            <textarea
+              rows={3}
+              value={jobForm.description}
+              onChange={(e) => setJobForm((p) => ({ ...p, description: e.target.value }))}
+              placeholder="Describe commissioning scope, hydronic loop specs, and safety requirements..."
+              className="w-full bg-card border border-border-subtle rounded-element p-2.5 text-xs text-tprimary placeholder:text-tmuted focus:outline-none focus:border-thermal"
+            />
+          </div>
+          {jobFormError && (
+            <div className="text-rose-500 flex items-center gap-1.5">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+              <span>{jobFormError}</span>
+            </div>
+          )}
+          <div className="flex justify-end gap-2 pt-3 border-t border-border-subtle">
+            <Button type="button" variant="outline" size="sm" onClick={() => setIsPostJobOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="primary" size="sm" isLoading={isPostingJob}>
+              Publish Contract
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Operator: Review Technician Applications Modal */}
+      <Modal
+        isOpen={isReviewAppsOpen}
+        onClose={() => setIsReviewAppsOpen(false)}
+        title="Technician Applications"
+        subtitle="Review incoming applications and accept or reject candidates"
+        size="lg"
+        ariaLabel="Review Applications Modal"
+      >
+        <div className="space-y-3 text-xs max-h-[65vh] overflow-y-auto pr-1">
+          {isLoadingApplications ? (
+            <div className="space-y-2">
+              <Skeleton className="h-20 w-full" />
+              <Skeleton className="h-20 w-full" />
+            </div>
+          ) : applications.length === 0 ? (
+            <div className="text-center py-8 text-tmuted">
+              No technician applications submitted yet.
+            </div>
+          ) : (
+            applications.map((app) => (
+              <div
+                key={app._id}
+                className="p-3.5 rounded-card bg-card-raised border border-border-subtle space-y-2"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold text-tprimary text-sm">
+                        {app.applicantName}
+                      </span>
+                      <span className="font-mono text-[10px] text-tmuted">
+                        {app.referenceId}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-tsecondary">
+                      {app.applicantEmail} · For{' '}
+                      <span className="font-medium text-tprimary">
+                        {app.job?.title || app.jobCode}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="font-mono text-xs font-bold text-thermal">
+                      {app.matchPct}% match
+                    </span>
+                    <Badge
+                      variant={
+                        app.status === 'accepted'
+                          ? 'success'
+                          : app.status === 'rejected'
+                          ? 'urgent'
+                          : 'neutral'
+                      }
+                      size="xs"
+                    >
+                      {app.status}
+                    </Badge>
+                  </div>
+                </div>
+
+                {app.coverNote && (
+                  <p className="text-[11px] text-tsecondary bg-card p-2 rounded border border-border-subtle">
+                    "{app.coverNote}"
+                  </p>
+                )}
+
+                <div className="flex items-center justify-end gap-2 pt-1">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={app.status === 'rejected'}
+                    onClick={() => reviewApplication(app._id, 'rejected')}
+                    icon={XCircle}
+                  >
+                    Reject
+                  </Button>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    disabled={app.status === 'accepted'}
+                    onClick={() => reviewApplication(app._id, 'accepted')}
+                    icon={CheckCircle2}
+                  >
+                    Accept
+                  </Button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </Modal>
 
       {/* Resume Upload / AI Compatibility Modal */}
       <Modal

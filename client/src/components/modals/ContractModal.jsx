@@ -14,7 +14,8 @@ import { CheckCircle2, MapPin, Send, AlertCircle } from 'lucide-react';
 
 export function ContractModal({ isOpen, onClose, contract }) {
   const { applyToJob } = useJobs();
-  const { requireAuth } = useAuth();
+  const { user, requireAuth } = useAuth();
+  const isTechnicianOrGuest = !user || user.role === 'technician';
   const { addToast } = useToast();
   const noteId = useId();
 
@@ -159,8 +160,8 @@ export function ContractModal({ isOpen, onClose, contract }) {
           </div>
         )}
 
-        {/* Cover Note */}
-        {!hasApplied && (
+        {/* Cover Note (Technicians / Guests only) */}
+        {!hasApplied && isTechnicianOrGuest && (
           <div className="space-y-1.5">
             <label htmlFor={noteId} className="text-xs font-medium text-tsecondary block">
               Availability / Commissioning Note (Optional)
@@ -196,9 +197,13 @@ export function ContractModal({ isOpen, onClose, contract }) {
             </Button>
             {hasApplied ? (
               <Button variant="secondary" size="sm" disabled={true} icon={CheckCircle2}>
-                Applied
+                {contract.applicationStatus === 'accepted'
+                  ? 'Accepted'
+                  : contract.applicationStatus === 'rejected'
+                  ? 'Rejected'
+                  : 'Applied'}
               </Button>
-            ) : (
+            ) : isTechnicianOrGuest ? (
               <Button
                 variant="primary"
                 size="sm"
@@ -208,6 +213,10 @@ export function ContractModal({ isOpen, onClose, contract }) {
               >
                 Submit Application
               </Button>
+            ) : (
+              <span className="text-[11px] font-mono text-tmuted">
+                Technicians only · Switch role to apply
+              </span>
             )}
           </div>
         </div>

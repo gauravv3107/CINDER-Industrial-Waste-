@@ -6,7 +6,6 @@ import { GlobalSearch } from './GlobalSearch';
 import { ThemeToggle } from './ThemeToggle';
 import { NotificationBell } from './NotificationBell';
 import { UserMenu } from './UserMenu';
-import { SdgBadges } from './SdgBadges';
 import { Menu, X, LayoutDashboard, Flame, Cpu, Briefcase } from 'lucide-react';
 import clsx from 'clsx';
 
@@ -44,11 +43,9 @@ export function Header() {
           <WorkspaceSwitcher className="hidden sm:block" />
         </div>
 
-        {/* Center / Right: Global Search, SDG Badges, Theme Toggle, Bell, User */}
+        {/* Center / Right: Global Search, Theme Toggle, Bell, User */}
         <div className="flex items-center gap-2 sm:gap-3">
           <GlobalSearch />
-
-          <SdgBadges className="hidden xl:flex" />
 
           <div className="h-4 w-px bg-border-subtle hidden sm:block" />
 
@@ -99,9 +96,6 @@ export function Header() {
           <div className="pt-2 border-t border-border-subtle flex flex-col gap-2.5">
             <span className="micro-label">SOURCE SITE TELEMETRY</span>
             <WorkspaceSwitcher className="w-full" />
-            <div className="pt-2">
-              <SdgBadges className="flex flex-wrap gap-2" />
-            </div>
           </div>
         </div>
       )}

@@ -45,8 +45,10 @@ export function FacilityDrawer({
   const canModify =
     isOperator && (!facility.ownerId || facility.ownerId === user?.id || facility.ownerId === user?._id);
 
+  const canRequestHeat = !user || user.role === 'buyer';
+
   const handleRequestIntro = async () => {
-    if (!requireAuth(['buyer', 'operator'])) return;
+    if (!requireAuth(['buyer'])) return;
     setIsSubmitting(true);
     try {
       await requestExchangeIntro(facility.id);
@@ -220,20 +222,26 @@ export function FacilityDrawer({
               Back
             </Button>
 
-            {requested ? (
-              <Button variant="secondary" size="sm" disabled icon={CheckCircle2}>
-                Introduction Requested
-              </Button>
+            {canRequestHeat ? (
+              requested ? (
+                <Button variant="secondary" size="sm" disabled icon={CheckCircle2}>
+                  Introduction Requested
+                </Button>
+              ) : (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  isLoading={isSubmitting}
+                  onClick={handleRequestIntro}
+                  icon={Send}
+                >
+                  Request Heat Connection
+                </Button>
+              )
             ) : (
-              <Button
-                variant="primary"
-                size="sm"
-                isLoading={isSubmitting}
-                onClick={handleRequestIntro}
-                icon={Send}
-              >
-                Request Commercial Introduction
-              </Button>
+              <span className="text-[11px] font-mono text-tmuted">
+                Buyers only · Heat connection requests
+              </span>
             )}
           </div>
         </div>

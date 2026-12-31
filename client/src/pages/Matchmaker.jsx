@@ -8,6 +8,7 @@ import { Checkbox } from '../components/ui/Checkbox';
 import { Badge } from '../components/ui/Badge';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Skeleton } from '../components/ui/Skeleton';
+import { Modal } from '../components/ui/Modal';
 import { LossGauge } from '../components/charts/LossGauge';
 import { RationaleModal } from '../components/modals/RationaleModal';
 import { HowMatchingWorksModal } from '../components/modals/HowMatchingWorksModal';
@@ -17,6 +18,8 @@ import { PostContractModal } from '../components/modals/PostContractModal';
 import { useMatch } from '../context/MatchContext';
 import { useWorkspace } from '../context/WorkspaceContext';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import { getConnectionRequests, reviewConnectionRequest } from '../services/facilityService';
 import {
   HelpCircle,
   BookmarkPlus,
@@ -32,14 +35,21 @@ import {
   Factory,
   GraduationCap,
   ChevronRight,
+  ChevronDown,
   MapPin,
   Compass,
+  GitPullRequest,
+  CheckCircle2,
+  XCircle,
 } from 'lucide-react';
 import clsx from 'clsx';
 
 export function Matchmaker() {
   const { sites } = useWorkspace();
-  const { requireAuth } = useAuth();
+  const { user, requireAuth } = useAuth();
+  const { addToast } = useToast();
+  const isOperator = user?.role === 'operator';
+  const isBuyer = user?.role === 'buyer';
   const {
     selectedSiteId,
     setSelectedSiteId,
@@ -76,6 +86,39 @@ export function Matchmaker() {
   const [isExchangeModalOpen, setIsExchangeModalOpen] = useState(false);
   const [isHowItWorksOpen, setIsHowItWorksOpen] = useState(false);
   const [isRouteModalOpen, setIsRouteModalOpen] = useState(false);
+  const [isRequestsModalOpen, setIsRequestsModalOpen] = useState(false);
+  const [connectionRequests, setConnectionRequests] = useState([]);
+  const [isLoadingRequests, setIsLoadingRequests] = useState(false);
+
+  const openRequestsModal = async () => {
+    setIsRequestsModalOpen(true);
+    setIsLoadingRequests(true);
+    try {
+      const res = await getConnectionRequests();
+      setConnectionRequests(res.requests || []);
+    } catch (err) {
+      addToast(err.message || 'Could not load heat connection requests', 'error');
+    } finally {
+      setIsLoadingRequests(false);
+    }
+  };
+
+  const handleReviewRequest = async (reqId, status) => {
+    try {
+      const res = await reviewConnectionRequest(reqId, status);
+      if (res.request) {
+        setConnectionRequests((prev) =>
+          prev.map((r) => (r._id === reqId ? res.request : r))
+        );
+        addToast(
+          `Heat connection request ${status === 'approved' ? 'approved' : 'declined'}`,
+          status === 'approved' ? 'success' : 'info'
+        );
+      }
+    } catch (err) {
+      addToast(err.message || 'Could not update request status', 'error');
+    }
+  };
 
   // Pagination for facility cards (3 per view)
   const [visibleCount, setVisibleCount] = useState(3);
@@ -102,25 +145,18 @@ export function Matchmaker() {
 
   return (
     <div className="space-y-6 md:space-y-8 animate-in fade-in duration-150">
-      {/* Breadcrumb Header */}
-      <div className="flex items-center justify-between border-b border-border-subtle pb-3">
-        <div className="flex items-center gap-2 font-mono text-[10px] text-tmuted tracking-widest uppercase">
-          <span className="text-tsecondary font-semibold">MARKETPLACE</span>
-          <span>/</span>
-          <span>THERMAL MATCHMAKER</span>
-        </div>
-      </div>
-
       {/* Hero Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-2">
-        <div className="space-y-2 max-w-2xl">
+        <div className="group space-y-2 max-w-2xl cursor-default" tabIndex={0}>
           <span className="micro-label">THERMODYNAMIC MATCHING ENGINE · CINDER AI</span>
-          <h1 className="font-editorial text-3xl sm:text-4xl lg:text-5xl font-normal text-tprimary tracking-[-0.01em] leading-[1.12]">
+          <h1 className="font-editorial text-3xl sm:text-4xl font-normal text-tprimary tracking-[-0.01em] leading-[1.12]">
             Your heat has a next destination.
           </h1>
-          <p className="text-xs sm:text-sm text-tsecondary leading-relaxed">
-            Algorithmic dispatch matching liquid-cooled server effluent to industrial & municipal district hydronic loops with real-time pipe loss calibration.
-          </p>
+          <div className="grid grid-rows-[0fr] group-hover:grid-rows-[1fr] group-focus-within:grid-rows-[1fr] transition-[grid-template-rows] duration-300 ease-out delay-1000 group-hover:delay-0 group-focus-within:delay-0">
+            <p className="overflow-hidden text-xs sm:text-sm text-tsecondary leading-relaxed opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300 ease-out delay-1000 group-hover:delay-0 group-focus-within:delay-0">
+              Algorithmic dispatch matching liquid-cooled server effluent to industrial & municipal district hydronic loops with real-time pipe loss calibration.
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0 w-full sm:w-auto">
@@ -144,19 +180,33 @@ export function Matchmaker() {
             Save search
           </Button>
 
-          <Button
-            variant="primary"
-            size="md"
-            onClick={() => {
-              if (!requireAuth(['operator'])) return;
-              setEditingExchange(null);
-              setIsExchangeModalOpen(true);
-            }}
-            icon={PlusCircle}
-            className="w-full sm:w-auto justify-center"
-          >
-            Add exchange
-          </Button>
+          {(isOperator || isBuyer) && (
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={openRequestsModal}
+              icon={GitPullRequest}
+              className="w-full sm:w-auto justify-center"
+            >
+              {isOperator ? 'Heat requests' : 'My requests'}
+            </Button>
+          )}
+
+          {isOperator && (
+            <Button
+              variant="primary"
+              size="md"
+              onClick={() => {
+                if (!requireAuth(['operator'])) return;
+                setEditingExchange(null);
+                setIsExchangeModalOpen(true);
+              }}
+              icon={PlusCircle}
+              className="w-full sm:w-auto justify-center"
+            >
+              Add exchange
+            </Button>
+          )}
         </div>
       </div>
 
@@ -319,7 +369,7 @@ export function Matchmaker() {
             </div>
           </div>
 
-          {/* Model Disclaimer Bar */}
+          {/* Model Disclaimer Bar (commented out; restore if needed later)
           <div className="flex items-center justify-between p-3 rounded-card bg-card-raised border border-border-subtle text-xs text-tmuted">
             <p className="text-[11px] leading-relaxed">
               Ranked on temperature fit, usable capacity, pipe loss and demand continuity — not a commercial guarantee.
@@ -328,6 +378,7 @@ export function Matchmaker() {
               MODEL v2.4
             </span>
           </div>
+          */}
 
           {/* Skeleton loading simulation */}
           {(isLoading || isRefreshing) ? (
@@ -399,8 +450,8 @@ export function Matchmaker() {
                       </div>
                     </div>
 
-                    {/* Metrics Strip on Ashy White Surface */}
-                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 p-3 rounded-[3px] bg-ash-surface border border-stone-hairline mt-4 text-xs font-mono shadow-soft">
+                    {/* Metrics Strip */}
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 p-3 rounded-[3px] bg-card-raised border border-border-subtle mt-4 text-xs font-mono shadow-soft">
                       <div>
                         <span className="micro-label">DISTANCE</span>
                         <div className="font-semibold text-tprimary mt-0.5 tabular-nums">
@@ -568,6 +619,99 @@ export function Matchmaker() {
         isOpen={isRouteModalOpen}
         onClose={() => setIsRouteModalOpen(false)}
       />
+
+      {/* Heat Connection Requests Modal (Operator Review / Buyer Status) */}
+      <Modal
+        isOpen={isRequestsModalOpen}
+        onClose={() => setIsRequestsModalOpen(false)}
+        title={isOperator ? 'Incoming Heat Connection Requests' : 'My Heat Connection Requests'}
+        subtitle={
+          isOperator
+            ? 'Approve or decline industrial buyer requests for thermal interconnection'
+            : 'Track approval status of your submitted heat connection requests'
+        }
+        size="lg"
+        ariaLabel="Heat Connection Requests Modal"
+      >
+        <div className="space-y-3 text-xs max-h-[65vh] overflow-y-auto pr-1">
+          {isLoadingRequests ? (
+            <div className="space-y-2">
+              <Skeleton className="h-20 w-full" />
+              <Skeleton className="h-20 w-full" />
+            </div>
+          ) : connectionRequests.length === 0 ? (
+            <div className="text-center py-8 text-tmuted">
+              {isOperator
+                ? 'No heat connection requests submitted yet.'
+                : 'You have not requested any heat connections yet.'}
+            </div>
+          ) : (
+            connectionRequests.map((req) => (
+              <div
+                key={req._id}
+                className="p-3.5 rounded-card bg-card-raised border border-border-subtle space-y-2"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="font-semibold text-tprimary text-sm">
+                      {req.exchangeName || req.exchange?.name || 'Thermal Facility'}
+                    </div>
+                    <div className="text-[11px] text-tsecondary">
+                      {req.requesterName} ({req.requesterEmail})
+                      {req.exchange?.city ? ` · ${req.exchange.city}` : ''}
+                    </div>
+                  </div>
+                  <Badge
+                    variant={
+                      req.status === 'approved'
+                        ? 'success'
+                        : req.status === 'declined'
+                        ? 'urgent'
+                        : 'thermal'
+                    }
+                    size="xs"
+                  >
+                    {req.status}
+                  </Badge>
+                </div>
+
+                {req.exchange && (
+                  <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono text-tmuted">
+                    <span>{req.exchange.heatDemandMW} MW</span>
+                    <span>·</span>
+                    <span>{req.exchange.inletC}°C inlet</span>
+                    <span>·</span>
+                    <span>${req.exchange.offtakeRatePerMWh}/MWh</span>
+                  </div>
+                )}
+
+                {isOperator && (
+                  <div className="flex items-center justify-end gap-2 pt-1">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={req.status === 'declined'}
+                      onClick={() => handleReviewRequest(req._id, 'declined')}
+                      icon={XCircle}
+                    >
+                      Decline
+                    </Button>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      disabled={req.status === 'approved'}
+                      onClick={() => handleReviewRequest(req._id, 'approved')}
+                      icon={CheckCircle2}
+                    >
+                      Approve
+                    </Button>
+                  </div>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+      </Modal>
     </div>
   );
 }

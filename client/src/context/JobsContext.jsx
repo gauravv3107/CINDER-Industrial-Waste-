@@ -9,7 +9,14 @@ import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useToast } from './ToastContext';
 import { useWorkspace } from './WorkspaceContext';
 import { useAuth } from './AuthContext';
-import { getJobs, parseResumeFile, submitJobApplication } from '../services/jobService';
+import {
+  getJobs,
+  parseResumeFile,
+  submitJobApplication,
+  createJobPosting,
+  getJobApplications,
+  reviewJobApplication,
+} from '../services/jobService';
 
 const JobsContext = createContext(null);
 
@@ -172,9 +179,56 @@ export function JobsProvider({ children }) {
       skills: userProfile.skills,
     });
     setAppliedJobIds((prev) => (prev.includes(jobId) ? prev : [...prev, jobId]));
-    setJobs((prev) => prev.map((j) => (j.id === jobId ? { ...j, hasApplied: true } : j)));
+    setJobs((prev) =>
+      prev.map((j) =>
+        j.id === jobId ? { ...j, hasApplied: true, applicationStatus: 'submitted' } : j
+      )
+    );
     return res;
   }, [userProfile.skills, setAppliedJobIds]);
+
+  const [applications, setApplications] = useState([]);
+  const [isLoadingApplications, setIsLoadingApplications] = useState(false);
+
+  const loadApplications = useCallback(async (jobCode) => {
+    setIsLoadingApplications(true);
+    try {
+      const res = await getJobApplications(jobCode);
+      setApplications(res.applications || []);
+      return res.applications || [];
+    } catch (err) {
+      addToast(err.message || 'Failed to load applications', 'error');
+      return [];
+    } finally {
+      setIsLoadingApplications(false);
+    }
+  }, [addToast]);
+
+  const postJob = useCallback(async (payload) => {
+    const res = await createJobPosting({
+      siteId: activeSite?.id,
+      ...payload,
+    });
+    if (res.job) {
+      setJobs((prev) => [res.job, ...prev]);
+    }
+    addToast(`Posted job contract "${res.job?.title || payload.title}"`, 'success');
+    return res.job;
+  }, [activeSite?.id, addToast]);
+
+  const reviewApplication = useCallback(async (appId, status) => {
+    const res = await reviewJobApplication(appId, status);
+    if (res.application) {
+      setApplications((prev) =>
+        prev.map((a) => (a._id === appId ? res.application : a))
+      );
+      addToast(
+        `Application ${status === 'accepted' ? 'accepted' : status === 'rejected' ? 'rejected' : 'updated'}`,
+        status === 'accepted' ? 'success' : 'info'
+      );
+    }
+    return res.application;
+  }, [addToast]);
 
   const scoredJobs = useMemo(() => {
     const scored = jobs.map((job) => {
@@ -233,6 +287,11 @@ export function JobsProvider({ children }) {
         lastAiSource,
         triggerResumeUpdate,
         applyToJob,
+        applications,
+        isLoadingApplications,
+        loadApplications,
+        postJob,
+        reviewApplication,
         savedJobs,
         toggleSaveJob,
         isJobSaved: (id) => savedJobs.includes(id),

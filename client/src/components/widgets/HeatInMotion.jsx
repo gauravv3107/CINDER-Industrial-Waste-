@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Card } from '../ui/Card';
 import { StatusDot } from '../ui/StatusDot';
 import { useMatch } from '../../context/MatchContext';
+import { useWorkspace } from '../../context/WorkspaceContext';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { useInterval } from '../../hooks/useInterval';
 import { Activity, Flame, ArrowRight, Gauge } from 'lucide-react';
@@ -9,7 +10,10 @@ import clsx from 'clsx';
 
 export function HeatInMotion({ className = '' }) {
   const { flowLps = 28.6, supplyTempC = 64 } = useMatch();
+  const { activeSite } = useWorkspace();
   const prefersReduced = useReducedMotion();
+  const siteCode = activeSite?.code || activeSite?.id || 'ASH-01';
+  const deliveredMw = ((flowLps * 4.184 * 10) / 1000 * 0.925).toFixed(2);
 
   // Dynamic temperature jitter ±0.3°C every 2s
   const [jitter, setJitter] = useState(0);
@@ -76,7 +80,7 @@ export function HeatInMotion({ className = '' }) {
           </div>
           <div className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-sustainability" />
-            <span className="text-sustainability font-semibold tabular-nums">1.11 MW DELIVERED</span>
+            <span className="text-sustainability font-semibold tabular-nums">{deliveredMw} MW DELIVERED</span>
           </div>
         </div>
 
@@ -143,11 +147,11 @@ export function HeatInMotion({ className = '' }) {
               }}
             />
 
-            {/* Node 1: ASH-01 AI Compute Source */}
+            {/* Node 1: Active AI Compute Source */}
             <g transform="translate(40, 10)">
               <rect x="0" y="0" width="60" height="80" rx="3" fill="var(--bg-card)" stroke="#B85D3B" strokeWidth="1.5" />
               <text x="30" y="24" textAnchor="middle" fill="var(--text-primary)" fontSize="10" fontWeight="bold" fontFamily="JetBrains Mono">
-                ASH-01
+                {siteCode}
               </text>
               <text x="30" y="38" textAnchor="middle" fill="var(--text-muted)" fontSize="8" fontFamily="Inter" letterSpacing="0.08em">
                 AI COMPUTE

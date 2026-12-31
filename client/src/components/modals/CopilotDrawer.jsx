@@ -100,7 +100,7 @@ export function CopilotDrawer() {
         type="button"
         onClick={() => setIsOpen(true)}
         aria-label="Open CINDER Copilot"
-        className="fixed bottom-6 right-6 z-40 flex items-center gap-2 px-4 py-2.5 rounded-pill bg-thermal text-white shadow-soft border border-thermal/40 animate-copilot-drift hover-invert-terracotta focus:outline-none focus-visible:ring-1 focus-visible:ring-thermal print:hidden font-mono text-xs tracking-[0.03em]"
+        className="fixed bottom-6 right-6 z-20 flex items-center gap-2 px-4 py-2.5 rounded-pill bg-thermal text-white shadow-soft border border-thermal/40 animate-copilot-drift hover-invert-terracotta focus:outline-none focus-visible:ring-1 focus-visible:ring-thermal print:hidden font-mono text-xs tracking-[0.03em]"
       >
         <Sparkles className="w-3.5 h-3.5" />
         <span className="font-sans font-medium">Ask Cinder Copilot</span>

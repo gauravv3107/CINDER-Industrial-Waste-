@@ -4,25 +4,27 @@ import { Button } from '../ui/Button';
 import { Leaf, Award, Car, FileText } from 'lucide-react';
 import { CARBON_METRICS } from '../../data/carbon';
 
-export function CarbonCard({ onOpenCertificate }) {
-  return (
-    <Card className="flex flex-col justify-between h-full hover:border-border-strong transition-all duration-200">
+export function CarbonCard({ onOpenCertificate, inModal = false }) {
+  const content = (
+    <>
       <div>
-        {/* Header */}
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-[3px] bg-sustainability-tint border border-sustainability/30 flex items-center justify-center text-sustainability">
-              <Leaf className="w-4 h-4" />
+        {/* Header (hidden when modal already displays title/subtitle) */}
+        {!inModal && (
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-[3px] bg-sustainability-tint border border-sustainability/30 flex items-center justify-center text-sustainability">
+                <Leaf className="w-4 h-4" />
+              </div>
+              <div>
+                <span className="micro-label">EMISSION OFFSET VALIDATION</span>
+                <h3 className="text-base font-serif font-semibold text-tprimary tracking-tight">
+                  Lower carbon. Lasting value.
+                </h3>
+              </div>
             </div>
-            <div>
-              <span className="micro-label">EMISSION OFFSET VALIDATION</span>
-              <h3 className="text-base font-serif font-semibold text-tprimary tracking-tight">
-                Lower carbon. Lasting value.
-              </h3>
-            </div>
+            <Award className="w-5 h-5 text-sustainability/80" />
           </div>
-          <Award className="w-5 h-5 text-sustainability/80" />
-        </div>
+        )}
 
         {/* Big Number */}
         <div className="my-3">
@@ -86,6 +88,16 @@ export function CarbonCard({ onOpenCertificate }) {
           <span>View certificate preview</span>
         </Button>
       </div>
+    </>
+  );
+
+  if (inModal) {
+    return <div className="flex flex-col justify-between">{content}</div>;
+  }
+
+  return (
+    <Card className="flex flex-col justify-between h-full hover:border-border-strong transition-all duration-200">
+      {content}
     </Card>
   );
 }

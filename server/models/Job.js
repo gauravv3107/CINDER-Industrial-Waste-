@@ -103,6 +103,11 @@ const jobSchema = new mongoose.Schema(
       default: 'open',
       index: true,
     },
+    postedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
   },
   {
     timestamps: true,

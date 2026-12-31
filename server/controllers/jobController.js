@@ -125,15 +125,27 @@ export async function listJobs(req, res, next) {
       },
     ]);
 
-    let appliedJobIds = new Set();
+    let appliedStatusMap = new Map();
     if (req.user) {
-      const apps = await Application.find({ applicant: req.user._id }).select('jobCode');
-      appliedJobIds = new Set(apps.map((a) => a.jobCode));
+      const apps = await Application.find({ applicant: req.user._id }).select('jobCode status');
+      appliedStatusMap = new Map(apps.map((a) => [a.jobCode, a.status]));
+    }
+
+    let countsMap = new Map();
+    if (req.user?.role === 'operator') {
+      const agg = await Application.aggregate([
+        { $group: { _id: '$jobCode', count: { $sum: 1 } } },
+      ]);
+      countsMap = new Map(agg.map((row) => [row._id, row.count]));
     }
 
     const formatted = docs.map((d) => ({
       ...formatJob(d, candidateSkills),
-      hasApplied: appliedJobIds.has(d.jobCode),
+      hasApplied: appliedStatusMap.has(d.jobCode),
+      applicationStatus: appliedStatusMap.get(d.jobCode) || null,
+      ...(req.user?.role === 'operator'
+        ? { applicationsCount: countsMap.get(d.jobCode) || 0 }
+        : {}),
     }));
 
     if (sortBy === 'rate') {
@@ -208,6 +220,100 @@ export async function applyToJob(req, res, next) {
       submittedAt: application.createdAt,
       application,
     });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function createJob(req, res, next) {
+  try {
+    const origin = resolveSiteOrigin(req.body.siteId, req.body.lat, req.body.lng);
+    const jobCode = `JOB-${Math.floor(100 + Math.random() * 900)}`;
+
+    const requiredSkills = Array.isArray(req.body.requiredSkills)
+      ? req.body.requiredSkills.map((s) => String(s).trim()).filter(Boolean)
+      : String(req.body.requiredSkills || '')
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+    const rateMin = Number(req.body.rateMin) || 55;
+    const rateMax = Math.max(rateMin, Number(req.body.rateMax) || rateMin + 20);
+
+    const job = await Job.create({
+      jobCode,
+      title: req.body.title,
+      company: req.body.company || req.user.company || 'CINDER Partner Facility',
+      city: req.body.city || origin.city || 'Ashburn, VA',
+      location: {
+        type: 'Point',
+        coordinates: [origin.lng, origin.lat],
+      },
+      category: req.body.category || 'HVAC',
+      contractType: req.body.contractType || 'Contract',
+      urgent: Boolean(req.body.urgent),
+      rateMin,
+      rateMax,
+      durationWeeks: Number(req.body.durationWeeks) || 12,
+      hoursPerWeek: Number(req.body.hoursPerWeek) || 40,
+      postedAgo: 'Just now',
+      requiredSkills,
+      preferredSkills: Array.isArray(req.body.preferredSkills) ? req.body.preferredSkills : [],
+      skillNotice: req.body.skillNotice || '',
+      description: req.body.description,
+      responsibilities: Array.isArray(req.body.responsibilities) ? req.body.responsibilities : [],
+      status: 'open',
+      postedBy: req.user._id,
+    });
+
+    return res.status(201).json({
+      job: {
+        ...formatJob(job, []),
+        hasApplied: false,
+        applicationStatus: null,
+        applicationsCount: 0,
+      },
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function listApplications(req, res, next) {
+  try {
+    const filter = {};
+    if (req.query.jobCode) {
+      filter.jobCode = String(req.query.jobCode).trim();
+    }
+
+    const apps = await Application.find(filter)
+      .populate('job', 'jobCode title company city category')
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({ applications: apps });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function reviewApplication(req, res, next) {
+  try {
+    const { status } = req.body;
+    const application = await Application.findByIdAndUpdate(
+      req.params.appId,
+      {
+        status,
+        reviewedBy: req.user._id,
+        reviewedAt: new Date(),
+      },
+      { new: true }
+    ).populate('job', 'jobCode title company city category');
+
+    if (!application) {
+      return res.status(404).json({ message: 'Application not found.' });
+    }
+
+    return res.status(200).json({ application });
   } catch (err) {
     return next(err);
   }

@@ -58,8 +58,17 @@ const applicationSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['submitted', 'reviewing', 'shortlisted'],
+      enum: ['submitted', 'reviewing', 'shortlisted', 'accepted', 'rejected'],
       default: 'submitted',
+    },
+    reviewedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
+    reviewedAt: {
+      type: Date,
+      default: null,
     },
   },
   {

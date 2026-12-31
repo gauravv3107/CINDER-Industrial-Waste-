@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
-import { Card } from '../components/ui/Card';
+import { Modal } from '../components/ui/Modal';
 import { Skeleton } from '../components/ui/Skeleton';
 import { KpiCard } from '../components/widgets/KpiCard';
 import { CarbonCard } from '../components/widgets/CarbonCard';
@@ -21,12 +21,13 @@ import {
   Download,
   Flame,
   Calendar,
-  Layers,
   ChevronDown,
   Activity,
   Check,
   TrendingUp,
   Cpu,
+  BarChart3,
+  Leaf,
 } from 'lucide-react';
 import clsx from 'clsx';
 
@@ -36,6 +37,8 @@ export function Dashboard() {
 
   const [dateRange, setDateRange] = useState('30d'); // '7d' | '30d' | '90d'
   const [isRangeMenuOpen, setIsRangeMenuOpen] = useState(false);
+  const [isGraphModalOpen, setIsGraphModalOpen] = useState(false);
+  const [isCarbonModalOpen, setIsCarbonModalOpen] = useState(false);
   const [isCertModalOpen, setIsCertModalOpen] = useState(false);
   const [syncedTime, setSyncedTime] = useState(() => formatUtcTime());
   const [impact, setImpact] = useState(null);
@@ -89,31 +92,19 @@ export function Dashboard() {
   ];
 
   return (
-    <div className="space-y-8 md:space-y-10 animate-in fade-in duration-200">
-      {/* Breadcrumb + Live UTC Clock Sync Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border-subtle pb-3">
-        <div className="flex items-center gap-2 font-mono text-[10px] text-tmuted tracking-[0.14em] uppercase">
-          <span className="text-tsecondary font-semibold">WORKSPACE</span>
-          <span>/</span>
-          <span>EXECUTIVE OVERVIEW</span>
-        </div>
-
-        <div className="font-mono text-[10px] text-tmuted flex items-center gap-1.5 self-start sm:self-auto">
-          <span className="w-1.5 h-1.5 rounded-full bg-sustainability animate-pulse" />
-          <span className="tracking-[0.06em]">SYNCED {syncedTime}</span>
-        </div>
-      </div>
-
-      {/* Page Header Hero: Editorial H1 (Cormorant Garamond) + Subtitle + Action Buttons */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-2">
-        <div className="space-y-2 max-w-2xl">
+    <div className="space-y-5 md:space-y-6 animate-in fade-in duration-200">
+      {/* Page Header Hero: Editorial H1 (Cormorant Garamond) + Hover-Reveal Description + Action Buttons */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-1">
+        <div className="group space-y-1.5 max-w-2xl cursor-default" tabIndex={0}>
           <span className="micro-label">NOVA THERMAL NETWORK · BASHOV REGION</span>
-          <h1 className="font-editorial text-3xl sm:text-4xl lg:text-5xl font-normal text-tprimary tracking-[-0.01em] leading-[1.12]">
+          <h1 className="font-editorial text-3xl sm:text-4xl font-normal text-tprimary tracking-[-0.01em] leading-[1.12]">
             Reclaim Every Megawatt.
           </h1>
-          <p className="text-xs sm:text-sm text-tsecondary leading-relaxed">
-            From hyperscale compute to regional district heating — connecting thermal energy, circular AI hardware, and verified green infrastructure technicians.
-          </p>
+          <div className="grid grid-rows-[0fr] group-hover:grid-rows-[1fr] group-focus-within:grid-rows-[1fr] transition-[grid-template-rows] duration-300 ease-out delay-1000 group-hover:delay-0 group-focus-within:delay-0">
+            <p className="overflow-hidden text-xs sm:text-sm text-tsecondary leading-relaxed opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300 ease-out delay-1000 group-hover:delay-0 group-focus-within:delay-0">
+              From hyperscale compute to regional district heating — connecting thermal energy, circular AI hardware, and verified green infrastructure technicians.
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0 w-full sm:w-auto">
@@ -258,25 +249,76 @@ export function Dashboard() {
         </div>
       )}
 
-      {/* Main Chart + Carbon Side Card (2/3 and 1/3) with scroll reveal */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 reveal-on-scroll">
-        <Card className="lg:col-span-2 hover:border-border-strong transition-all duration-200">
-          <ThermalAreaChart
-            activeRange={dateRange}
-            onRangeChange={(r) => setDateRange(r)}
-          />
-        </Card>
+      {/* Compact Action Strip for Recovery Curve Graph & Emission Offset Validation */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3 px-4 rounded-card bg-card border border-border-subtle">
+        <div className="flex items-center gap-2">
+          <span className="micro-label">DETAILED ANALYTICS & VALIDATION</span>
+          <span className="hidden md:inline text-xs text-tmuted">
+            — Open thermodynamic curve or carbon offset breakdown
+          </span>
+        </div>
 
-        <div className="lg:col-span-1">
-          <CarbonCard onOpenCertificate={() => setIsCertModalOpen(true)} />
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setIsGraphModalOpen(true)}
+            icon={BarChart3}
+            className="w-full sm:w-auto justify-center"
+          >
+            Recovery curve graph
+          </Button>
+
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setIsCarbonModalOpen(true)}
+            icon={Leaf}
+            className="w-full sm:w-auto justify-center"
+          >
+            Emission offset validation
+          </Button>
         </div>
       </div>
 
       {/* Bottom Row: Heat In Motion (Fluid Visualizer) + Pipeline Activity Table */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 reveal-on-scroll">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 reveal-on-scroll">
         <HeatInMotion />
         <PipelineTable />
       </div>
+
+      {/* Recovery Curve Graph Modal */}
+      <Modal
+        isOpen={isGraphModalOpen}
+        onClose={() => setIsGraphModalOpen(false)}
+        title="Thermodynamic Recovery Curve"
+        subtitle="Recaptured server coolant heat flow vs. verified off-taker hydronic demand"
+        size="xl"
+        ariaLabel="Thermodynamic Recovery Curve"
+      >
+        <ThermalAreaChart
+          activeRange={dateRange}
+          onRangeChange={(r) => setDateRange(r)}
+        />
+      </Modal>
+
+      {/* Emission Offset Validation Modal */}
+      <Modal
+        isOpen={isCarbonModalOpen}
+        onClose={() => setIsCarbonModalOpen(false)}
+        title="Emission Offset Validation"
+        subtitle="Lower carbon. Lasting value."
+        size="md"
+        ariaLabel="Emission Offset Validation"
+      >
+        <CarbonCard
+          inModal
+          onOpenCertificate={() => {
+            setIsCarbonModalOpen(false);
+            setIsCertModalOpen(true);
+          }}
+        />
+      </Modal>
 
       {/* EPA Carbon Certificate Modal */}
       <CarbonCertificateModal

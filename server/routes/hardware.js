@@ -46,7 +46,7 @@ router.put('/:id', protect, authorize('operator'), updateHardware);
 router.delete('/:id', protect, authorize('operator'), deleteHardware);
 
 router.get('/:id/bids', getBidsForHardware);
-router.post('/:id/bids', protect, authorize('buyer', 'operator'), bidRules, placeHardwareBid);
+router.post('/:id/bids', protect, authorize('buyer'), bidRules, placeHardwareBid);
 router.delete('/:id/bids/:bidId', protect, withdrawHardwareBid);
 
 export default router;

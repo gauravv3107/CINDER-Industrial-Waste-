@@ -12,6 +12,8 @@ import {
   updateExchange,
   deleteExchange,
   requestExchangeIntro,
+  listConnectionRequests,
+  reviewConnectionRequest,
 } from '../controllers/exchangeController.js';
 import { protect } from '../middleware/auth.js';
 import { authorize } from '../middleware/authorize.js';
@@ -39,10 +41,21 @@ const exchangeUpdateRules = [
 ];
 
 router.get('/', listExchanges);
+router.get('/requests', protect, authorize('operator', 'buyer'), listConnectionRequests);
+router.patch(
+  '/requests/:reqId',
+  protect,
+  authorize('operator'),
+  [
+    body('status').isIn(['approved', 'declined']).withMessage('Status must be approved or declined.'),
+    handleValidationErrors,
+  ],
+  reviewConnectionRequest
+);
 router.get('/:id', getExchange);
-router.post('/', protect, authorize('operator', 'buyer'), exchangeCreateRules, createExchange);
+router.post('/', protect, authorize('operator'), exchangeCreateRules, createExchange);
 router.put('/:id', protect, authorize('operator'), exchangeUpdateRules, updateExchange);
 router.delete('/:id', protect, authorize('operator'), deleteExchange);
-router.post('/:id/intro', protect, authorize('operator', 'buyer'), requestExchangeIntro);
+router.post('/:id/intro', protect, authorize('buyer'), requestExchangeIntro);
 
 export default router;
